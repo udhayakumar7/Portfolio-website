@@ -122,7 +122,7 @@ export default function ContactFooter() {
         <footer
             id="contact"
             ref={footerRef}
-            className="relative z-0 flex min-h-screen scroll-mt-20 flex-col justify-between overflow-hidden bg-[#F7F2E8] px-6 pb-8 pt-28 text-[#1E1E1E] md:px-10 md:pt-32"
+            className="relative z-0 flex min-h-screen scroll-mt-20 flex-col justify-between overflow-hidden bg-[#F7F2E8] pb-8 pt-28 text-[#1E1E1E] md:pt-32"
         >
             {/* Sumi-e mountain & water background */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -152,7 +152,7 @@ export default function ContactFooter() {
             </div>
 
             {/* Main contact callout */}
-            <div className="relative z-10 mx-auto w-full max-w-[1440px]">
+            <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16 xl:px-20">
                 <div data-footer-reveal className="flex items-center gap-3">
                     <span aria-hidden="true" className="inline-block h-2 w-2 bg-[#E8101A]" />
                     <span className="font-['Zen_Kaku_Gothic_New',sans-serif] text-xs uppercase tracking-[0.28em] text-[#4A4A4C]">
@@ -209,7 +209,7 @@ export default function ContactFooter() {
             </div>
 
             {/* Footer grid + bottom bar */}
-            <div className="relative z-10 mx-auto mt-16 w-full max-w-[1440px]">
+            <div className="relative z-10 mx-auto mt-16 w-full max-w-[1440px] px-6 sm:px-10 lg:px-16 xl:px-20">
                 <div className="grid gap-10 border-t border-[#1E1E1E]/15 pt-10 md:grid-cols-3 md:gap-8">
                     {/* Brand & availability */}
                     <div data-footer-reveal className="space-y-4">

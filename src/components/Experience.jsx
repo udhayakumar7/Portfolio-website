@@ -632,8 +632,8 @@ export default function Experience() {
     const prefersReducedMotion = Boolean(useReducedMotion());
 
     return (
-        <section className="overflow-x-clip bg-[#F7F2E8] px-6 pb-[120px] pt-6 md:px-10">
-            <div className="mx-auto flex max-w-[1440px] flex-col gap-20">
+        <section className="overflow-x-clip bg-[#F7F2E8] pb-[120px] pt-6">
+            <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-20 px-6 sm:px-10 lg:px-16 xl:px-20">
                 {EXPERIENCE.map((role) => (
                     <ExperienceScroll
                         key={`${role.company}-${role.start}`}

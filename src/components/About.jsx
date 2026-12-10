@@ -340,9 +340,9 @@ export default function About() {
     return (
         <section
             ref={sectionRef}
-            className="overflow-x-clip bg-[#F7F2E8] px-6 pb-[110px] pt-6 md:px-10"
+            className="overflow-x-clip bg-[#F7F2E8] pb-[110px] pt-6"
         >
-            <div className="mx-auto max-w-[1440px]">
+            <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16 xl:px-20">
                 {/* ROW 1: 12-column grid (left 3/12 ink seal, right 9/12 editorial copy) */}
                 <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
                     {/* LEFT: Enso ink seal block */}

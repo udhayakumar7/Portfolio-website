@@ -8,32 +8,39 @@ const LEAF_SRC = "/assets/maple-leave-single.png";
 const STRIP_COUNT = 14;
 const MAX_LEAVES = 5;
 
+const DEFAULT_NOTES = {
+    about: "Discipline in architecture, craft in every shipped detail.",
+    projects: "Selected full-stack builds forged for speed and scale.",
+    experience: "Four years of production engineering, one quiet record.",
+    contact: "Let's start a conversation worth building.",
+};
+
 const GRAIN_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
 const WATER_BG = [
-    "radial-gradient(ellipse 60% 70% at 50% 58%, rgba(124,135,147,0.16), transparent 70%)",
+    "radial-gradient(ellipse 52% 74% at 24% 58%, rgba(124,135,147,0.17), transparent 72%)",
     "linear-gradient(to bottom, rgba(247,242,232,0) 0%, rgba(197,202,208,0.28) 30%, rgba(160,170,178,0.38) 70%, rgba(247,242,232,0) 100%)",
 ].join(", ");
 
 const WATER_MASK =
-    "linear-gradient(to right, transparent, #000 18%, #000 82%, transparent), linear-gradient(to bottom, transparent, #000 24%, #000 68%, transparent)";
+    "linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 24%, #000 68%, transparent)";
 
 const SHEEN_STREAKS = [
-    { top: "26%", left: "18%", width: "32%", fromX: -12, toX: 16, dur: 10.5, delay: -2.2 },
-    { top: "50%", left: "36%", width: "40%", fromX: 14, toX: -14, dur: 13.5, delay: -6.0 },
-    { top: "74%", left: "26%", width: "28%", fromX: -10, toX: 14, dur: 15.8, delay: -9.4 },
+    { top: "26%", left: "10%", width: "34%", fromX: -12, toX: 16, dur: 10.5, delay: -2.2 },
+    { top: "50%", left: "34%", width: "42%", fromX: 14, toX: -14, dur: 13.5, delay: -6.0 },
+    { top: "74%", left: "22%", width: "30%", fromX: -10, toX: 14, dur: 15.8, delay: -9.4 },
 ];
 
 const STRIP_DURATIONS = [3.1, 3.6, 4.2, 3.3, 3.9, 4.6, 3.0, 3.8, 4.4, 3.4, 4.1, 3.5, 4.5, 3.2];
 
 function ReflectionLines({ jp, title }) {
     return (
-        <div className="flex flex-col items-center justify-center gap-[6px] text-center">
-            <span className="font-['Shippori_Mincho',serif] text-[84px] font-bold leading-none text-[#1E1E1E] md:text-[clamp(72px,11vw,128px)]">
+        <div className="flex flex-col items-start justify-center gap-[6px] text-left">
+            <span className="font-['Shippori_Mincho',serif] text-[68px] font-bold leading-none text-[#1E1E1E] sm:text-[82px] md:text-[clamp(72px,10vw,122px)]">
                 {jp}
             </span>
             <span
-                className="pl-[0.28em] font-['Zen_Kaku_Gothic_New',sans-serif] text-[clamp(18px,2.6vw,34px)] font-bold uppercase leading-none tracking-[0.28em] text-[#E8101A] md:pl-[0.4em] md:tracking-[0.4em]"
+                className="font-['Zen_Kaku_Gothic_New',sans-serif] text-[clamp(16px,2.2vw,28px)] font-bold uppercase leading-none tracking-[0.26em] text-[#E8101A] md:tracking-[0.34em]"
                 style={{ mixBlendMode: "multiply" }}
             >
                 {title}
@@ -42,12 +49,15 @@ function ReflectionLines({ jp, title }) {
     );
 }
 
-export default function PondHeader({ id, jp, title, className = "", children }) {
+export default function PondHeader({ id, jp, title, note, className = "", children }) {
     const rootRef = useRef(null);
     const bandRef = useRef(null);
     const waterRef = useRef(null);
     const wordsRef = useRef(null);
+    const noteRef = useRef(null);
     const fxLayerRef = useRef(null);
+
+    const singleLineNote = note ?? DEFAULT_NOTES[id] ?? "";
 
     const [reducedMotion, setReducedMotion] = useState(() =>
         typeof window !== "undefined"
@@ -67,6 +77,7 @@ export default function PondHeader({ id, jp, title, className = "", children }) 
         const band = bandRef.current;
         const water = waterRef.current;
         const words = wordsRef.current;
+        const noteEl = noteRef.current;
         const fxLayer = fxLayerRef.current;
         if (!root || !band || !water || !words || !fxLayer) return;
 
@@ -78,10 +89,10 @@ export default function PondHeader({ id, jp, title, className = "", children }) 
             let spawnCall = null;
 
             const ctx = gsap.context(() => {
-                // 1. Scroll-scrubbed entrance (bloom water pool & rise reflection words as user scrolls in)
+                // 1. Scroll-scrubbed entrance (bloom water pool, rise reflection & right note on scroll)
                 gsap.fromTo(
                     water,
-                    { opacity: 0, scaleX: 0.92 },
+                    { opacity: 0, scaleX: 0.94 },
                     {
                         opacity: 1,
                         scaleX: 1,
@@ -110,6 +121,24 @@ export default function PondHeader({ id, jp, title, className = "", children }) 
                         },
                     }
                 );
+
+                if (noteEl) {
+                    gsap.fromTo(
+                        noteEl,
+                        { y: 22, opacity: 0 },
+                        {
+                            y: 0,
+                            opacity: 1,
+                            ease: "none",
+                            scrollTrigger: {
+                                trigger: band,
+                                start: "top 95%",
+                                end: "top 55%",
+                                scrub: 1,
+                            },
+                        }
+                    );
+                }
 
                 // Subtle scroll parallax depth on leaves & ripples layer
                 gsap.fromTo(
@@ -262,9 +291,9 @@ export default function PondHeader({ id, jp, title, className = "", children }) 
                         ? gsap.utils.random(34, 56)
                         : gsap.utils.random(26, 40);
                     const xRatio =
-                        Math.random() < 0.7
-                            ? gsap.utils.random(0.22, 0.78)
-                            : gsap.utils.random(0.1, 0.9);
+                        Math.random() < 0.55
+                            ? gsap.utils.random(0.08, 0.44)
+                            : gsap.utils.random(0.45, 0.9);
                     const startX = bandW * xRatio;
                     const waterlineY = bandH * 0.86;
                     const fallDur = gsap.utils.random(2.6, 4.0);
@@ -393,19 +422,19 @@ export default function PondHeader({ id, jp, title, className = "", children }) 
         <section
             id={id}
             ref={rootRef}
-            className={`scroll-mt-20 overflow-x-clip bg-[#F7F2E8] px-6 pb-6 pt-[90px] md:px-10 ${className}`}
+            className={`scroll-mt-20 overflow-x-clip bg-[#F7F2E8] pb-6 pt-[90px] ${className}`}
         >
             <h2 className="sr-only">{title}</h2>
 
             {/* Full-viewport-width pond band (no opacity/mask on the wrapper itself) */}
             <div
                 ref={bandRef}
-                aria-hidden="true"
-                className="relative left-1/2 h-[210px] w-screen -translate-x-1/2 overflow-hidden md:h-[280px]"
+                className="relative left-1/2 h-[220px] w-screen -translate-x-1/2 overflow-hidden md:h-[280px]"
             >
                 {/* (a) Soft-edged water layer melting into the cream paper on all four sides */}
                 <div
                     ref={waterRef}
+                    aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-0"
                     style={{
                         background: WATER_BG,
@@ -448,82 +477,107 @@ export default function PondHeader({ id, jp, title, className = "", children }) 
                     ))}
                 </div>
 
-                {/* (b) Words layer (0.88 opacity on the group so overlapping strips never double-paint) */}
-                <div
-                    ref={wordsRef}
-                    className="pointer-events-none absolute inset-0 z-10 will-change-transform"
-                    style={{ opacity: 0.88 }}
-                >
-                    {reducedMotion ? (
-                        <div className="pointer-events-none absolute inset-0 flex select-none items-center justify-center">
+                {/* (b) Content row aligned inside max-w-[1440px]: rippling reflection left, single-line note right */}
+                <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col items-start justify-center gap-3 px-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-10 lg:px-16 xl:px-20">
+                    {/* Left rippling reflection (0.88 opacity on the group so overlapping strips never double-paint) */}
+                    <div
+                        ref={wordsRef}
+                        aria-hidden="true"
+                        className="pointer-events-none relative shrink-0 select-none will-change-transform"
+                        style={{ opacity: 0.88 }}
+                    >
+                        {/* Invisible sizing clone so container hugs the left-aligned reflection bounds */}
+                        <div className="invisible">
                             <ReflectionLines jp={jp} title={title} />
                         </div>
-                    ) : (
-                        <>
-                            {Array.from({ length: STRIP_COUNT }).map((_, i) => {
-                                const topPct = i * (100 / STRIP_COUNT);
-                                const bottomPct = Math.max(
-                                    0,
-                                    100 - (i + 1) * (100 / STRIP_COUNT) - 0.15
-                                );
-                                return (
-                                    <div
-                                        key={i}
-                                        data-pond-strip
-                                        aria-hidden="true"
-                                        className="pointer-events-none absolute inset-0 flex select-none items-center justify-center will-change-transform"
-                                        style={{
-                                            clipPath: `inset(${topPct.toFixed(3)}% 0 ${bottomPct.toFixed(3)}% 0)`,
-                                            backfaceVisibility: "hidden",
-                                            transform: "translateZ(0)",
-                                        }}
-                                    >
+
+                        {reducedMotion ? (
+                            <div className="pointer-events-none absolute inset-0 flex items-center justify-start">
+                                <ReflectionLines jp={jp} title={title} />
+                            </div>
+                        ) : (
+                            <>
+                                {Array.from({ length: STRIP_COUNT }).map((_, i) => {
+                                    const topPct = i * (100 / STRIP_COUNT);
+                                    const bottomPct = Math.max(
+                                        0,
+                                        100 - (i + 1) * (100 / STRIP_COUNT) - 0.15
+                                    );
+                                    return (
                                         <div
-                                            data-pond-strip-scroll
-                                            className="pointer-events-none will-change-transform"
+                                            key={i}
+                                            data-pond-strip
+                                            className="pointer-events-none absolute -inset-x-3 inset-y-0 flex items-center justify-start px-3 will-change-transform"
+                                            style={{
+                                                clipPath: `inset(${topPct.toFixed(3)}% 0 ${bottomPct.toFixed(3)}% 0)`,
+                                                backfaceVisibility: "hidden",
+                                                transform: "translateZ(0)",
+                                            }}
                                         >
                                             <div
-                                                data-pond-strip-boost
+                                                data-pond-strip-scroll
                                                 className="pointer-events-none will-change-transform"
                                             >
+                                                <div
+                                                    data-pond-strip-boost
+                                                    className="pointer-events-none will-change-transform"
+                                                >
+                                                    <ReflectionLines jp={jp} title={title} />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+
+                                {/* Faint mirrored reflection under the words (hidden under reduced motion) */}
+                                <div className="pointer-events-none absolute inset-0 flex items-center justify-start">
+                                    <div className="relative flex flex-col items-start">
+                                        <div className="invisible">
+                                            <ReflectionLines jp={jp} title={title} />
+                                        </div>
+                                        <div
+                                            className="pointer-events-none absolute left-0 top-full mt-1 w-max"
+                                            style={{
+                                                opacity: 0.12,
+                                                filter: "blur(2px)",
+                                                maskImage: "linear-gradient(to bottom, #000, transparent 70%)",
+                                                WebkitMaskImage:
+                                                    "linear-gradient(to bottom, #000, transparent 70%)",
+                                            }}
+                                        >
+                                            <div style={{ transform: "scaleY(-1)" }}>
                                                 <ReflectionLines jp={jp} title={title} />
                                             </div>
                                         </div>
                                     </div>
-                                );
-                            })}
-
-                            {/* Faint mirrored reflection under the words (hidden under reduced motion) */}
-                            <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 flex select-none items-center justify-center"
-                            >
-                                <div className="relative flex flex-col items-center">
-                                    <div className="invisible">
-                                        <ReflectionLines jp={jp} title={title} />
-                                    </div>
-                                    <div
-                                        className="pointer-events-none absolute left-1/2 top-full mt-1 w-max -translate-x-1/2"
-                                        style={{
-                                            opacity: 0.12,
-                                            filter: "blur(2px)",
-                                            maskImage: "linear-gradient(to bottom, #000, transparent 70%)",
-                                            WebkitMaskImage:
-                                                "linear-gradient(to bottom, #000, transparent 70%)",
-                                        }}
-                                    >
-                                        <div style={{ transform: "scaleY(-1)" }}>
-                                            <ReflectionLines jp={jp} title={title} />
-                                        </div>
-                                    </div>
                                 </div>
-                            </div>
-                        </>
+                            </>
+                        )}
+                    </div>
+
+                    {/* Right single-line editorial note */}
+                    {singleLineNote && (
+                        <div
+                            ref={noteRef}
+                            className="pointer-events-none flex items-center gap-3 text-left sm:justify-end sm:text-right will-change-transform"
+                        >
+                            <span
+                                aria-hidden="true"
+                                className="hidden h-px w-6 shrink-0 bg-[#E8101A]/75 sm:block"
+                            />
+                            <p className="font-['Zen_Kaku_Gothic_New',sans-serif] text-[13px] tracking-[0.04em] text-[#4A4A4C] sm:max-w-[300px] md:max-w-none md:text-[15px] lg:whitespace-nowrap">
+                                {singleLineNote}
+                            </p>
+                        </div>
                     )}
                 </div>
 
                 {/* (c) Dynamic falling maple leaves & ripple rings */}
-                <div ref={fxLayerRef} className="pointer-events-none absolute inset-0 z-20 overflow-hidden" />
+                <div
+                    ref={fxLayerRef}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
+                />
             </div>
 
             {children}

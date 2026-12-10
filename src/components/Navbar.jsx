@@ -102,7 +102,7 @@ export default function Navbar() {
             >
                 <nav
                     aria-label="Main"
-                    className="flex h-full w-full items-center justify-between px-6 md:grid md:grid-cols-[1fr_auto_1fr] md:px-10"
+                    className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-16 xl:px-20"
                 >
                     {/* Logo */}
                     <motion.a
@@ -111,7 +111,7 @@ export default function Navbar() {
                         initial={prefersReducedMotion ? false : { opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={enterTransition(0)}
-                        className={`inline-flex shrink-0 items-center justify-self-start ${FOCUS_RING}`}
+                        className={`inline-flex shrink-0 items-center ${FOCUS_RING}`}
                     >
                         <img
                             src="/assets/logo.png"
@@ -122,7 +122,7 @@ export default function Navbar() {
                     </motion.a>
 
                     {/* Desktop links */}
-                    <ul className="hidden items-center gap-6 justify-self-center md:flex lg:gap-8">
+                    <ul className="hidden items-center gap-6 md:flex lg:gap-8">
                         {NAV_LINKS.map((link, i) => {
                             const isActive = activeId === link.id;
                             return (

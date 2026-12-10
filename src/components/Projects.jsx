@@ -485,9 +485,9 @@ export default function Projects() {
                     setSectionFocused(false);
                 }
             }}
-            className="min-h-[640px] overflow-x-clip bg-[#F7F2E8] px-6 pb-[96px] pt-6 md:px-10 lg:min-h-[560px]"
+            className="min-h-[640px] overflow-x-clip bg-[#F7F2E8] pb-[96px] pt-6 lg:min-h-[560px]"
         >
-            <div className="mx-auto max-w-[1440px]">
+            <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16 xl:px-20">
                 {/* Screen reader slide change announcement (manual changes only) */}
                 <p aria-live={isAutoChange ? "off" : "polite"} className="sr-only">
                     Project {activeIndex + 1} of {PROJECTS.length}: {activeProject.title}

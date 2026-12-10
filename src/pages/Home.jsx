@@ -16,6 +16,7 @@ function Home() {
                 id="about"
                 jp="私"
                 title="About"
+                note="Discipline in architecture, craft in every shipped detail."
                 className="relative z-0 pt-[max(90px,20vh)]"
             />
             <About />
@@ -24,6 +25,7 @@ function Home() {
                 id="projects"
                 jp="作品"
                 title="Projects"
+                note="Selected full-stack builds forged for speed and scale."
                 className="relative z-0"
             />
             <Projects />
@@ -31,6 +33,7 @@ function Home() {
                 id="experience"
                 jp="経験"
                 title="Experience"
+                note="Four years of production engineering, one quiet record."
                 className="relative z-0"
             />
             <Experience />
