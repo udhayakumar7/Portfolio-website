@@ -7,10 +7,10 @@ import {
     CheckIcon,
     CopyIcon,
     GitHubIcon,
+    InstagramIcon,
     LinkedInIcon,
     MailIcon,
     MapPinIcon,
-    XSocialIcon,
 } from "./Icons";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -25,9 +25,9 @@ const QUICK_LINKS = [
 ];
 
 const SOCIAL_LINKS = [
-    { label: "GitHub", href: "https://github.com", Icon: GitHubIcon },
-    { label: "LinkedIn", href: "https://linkedin.com", Icon: LinkedInIcon },
-    { label: "X / Twitter", href: "https://x.com", Icon: XSocialIcon },
+    { label: "GitHub", href: "https://github.com/udhayakumar7", Icon: GitHubIcon },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/kumar-d-85985a18a/", Icon: LinkedInIcon },
+    { label: "Instagram", href: "https://www.instagram.com/ig_udhaya_kumar/", Icon: InstagramIcon },
 ];
 
 const FOCUS_RING =

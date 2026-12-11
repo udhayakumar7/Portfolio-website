@@ -488,7 +488,8 @@ export default function About() {
                             </motion.a>
 
                             <motion.a
-                                href="/resume.pdf"
+                                href="/assets/Kumar_Software_Engineer_4yrs.pdf"
+                                download="Kumar_Software_Engineer_4yrs.pdf"
                                 whileHover={prefersReducedMotion ? undefined : { y: -2 }}
                                 whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                                 className={`group relative pb-1 font-['Zen_Kaku_Gothic_New',sans-serif] text-xs font-medium uppercase tracking-[0.22em] text-[#1E1E1E] ${FOCUS_RING}`}
