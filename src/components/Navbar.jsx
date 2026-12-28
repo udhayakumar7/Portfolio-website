@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const NAV_LINKS = [
-    { label: "Home", jp: "ホーム", href: "#home", id: "home" },
-    { label: "About", jp: "私", href: "#about", id: "about" },
-    { label: "Projects", jp: "作品", href: "#projects", id: "projects" },
-    { label: "Exp", jp: "経験", href: "#experience", id: "experience" },
-    { label: "Contact", jp: "連絡", href: "#contact", id: "contact" },
+    { label: "Home", jp: "ホーム", to: "/#home", id: "home" },
+    { label: "About", jp: "私", to: "/about", id: "about" },
+    { label: "Projects", jp: "作品", to: "/#projects", id: "projects" },
+    { label: "Exp", jp: "経験", to: "/about#experience", id: "experience" },
+    { label: "Contact", jp: "連絡", to: "/#contact", id: "contact" },
 ];
 
 const FOCUS_RING =
@@ -14,9 +15,26 @@ const FOCUS_RING =
 
 export default function Navbar() {
     const prefersReducedMotion = useReducedMotion();
+    const { pathname, hash } = useLocation();
     const [scrolled, setScrolled] = useState(false);
-    const [activeId, setActiveId] = useState("home");
+    const [spy, setSpy] = useState({ key: "/#home", id: "home" });
     const [menuOpen, setMenuOpen] = useState(false);
+
+    const routeKey = `${pathname}${hash}`;
+    const defaultRouteId =
+        pathname === "/about"
+            ? hash === "#experience"
+                ? "experience"
+                : hash === "#contact"
+                  ? "contact"
+                  : "about"
+            : hash === "#projects"
+              ? "projects"
+              : hash === "#contact"
+                ? "contact"
+                : "home";
+
+    const activeId = spy.key === routeKey ? spy.id : defaultRouteId;
 
     // Track scroll past 60px for header background & height transition
     useEffect(() => {
@@ -26,26 +44,113 @@ export default function Navbar() {
         return () => window.removeEventListener("scroll", updateScrolled);
     }, []);
 
-    // Detect active section with IntersectionObserver (threshold ~0.5)
+    // Detect active section with IntersectionObserver across / and /about
     useEffect(() => {
-        const sections = NAV_LINKS.map((item) => document.getElementById(item.id)).filter(Boolean);
-        if (sections.length === 0) return;
+        const key = `${pathname}${hash}`;
 
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const visible = entries
-                    .filter((entry) => entry.isIntersecting)
-                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-                if (visible.length > 0) {
-                    setActiveId(visible[0].target.id);
+        if (pathname === "/") {
+            const sections = ["home", "projects", "contact"]
+                .map((id) => document.getElementById(id))
+                .filter(Boolean);
+            if (sections.length === 0) return;
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    const visible = entries
+                        .filter((entry) => entry.isIntersecting)
+                        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+                    if (visible.length > 0) {
+                        setSpy({ key, id: visible[0].target.id });
+                    }
+                },
+                { threshold: 0.35 }
+            );
+
+            sections.forEach((section) => observer.observe(section));
+            return () => observer.disconnect();
+        }
+
+        if (pathname === "/about") {
+            const onScrollTop = () => {
+                if (window.scrollY < 260) {
+                    setSpy({ key, id: "about" });
                 }
-            },
-            { threshold: 0.5 }
-        );
+            };
+            window.addEventListener("scroll", onScrollTop, { passive: true });
 
-        sections.forEach((section) => observer.observe(section));
-        return () => observer.disconnect();
-    }, []);
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    if (window.scrollY < 260) {
+                        setSpy({ key, id: "about" });
+                        return;
+                    }
+                    const visible = entries
+                        .filter((entry) => entry.isIntersecting)
+                        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+                    if (visible.length > 0) {
+                        setSpy({ key, id: visible[0].target.id });
+                    }
+                },
+                { threshold: 0.35 }
+            );
+
+            const observed = new Set();
+            const attachTargets = () => {
+                ["experience", "contact"].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el && !observed.has(el)) {
+                        observed.add(el);
+                        observer.observe(el);
+                    }
+                });
+            };
+            attachTargets();
+
+            // Catch lazy-loaded sections on /about once mounted
+            const mo = new MutationObserver(() => {
+                attachTargets();
+                if (observed.size >= 2) mo.disconnect();
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+
+            return () => {
+                mo.disconnect();
+                window.removeEventListener("scroll", onScrollTop);
+                observer.disconnect();
+            };
+        }
+    }, [pathname, hash]);
+
+    const handleNavClick = (targetId, e) => {
+        setMenuOpen(false);
+        const scrollBehavior = prefersReducedMotion ? "auto" : "smooth";
+
+        if (pathname === "/about" && targetId === "about") {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: scrollBehavior });
+            setSpy({ key: routeKey, id: "about" });
+            return;
+        }
+
+        if (pathname === "/about" && (targetId === "experience" || targetId === "contact")) {
+            const el = document.getElementById(targetId);
+            if (el) {
+                e.preventDefault();
+                el.scrollIntoView({ behavior: scrollBehavior });
+                setSpy({ key: routeKey, id: targetId });
+            }
+            return;
+        }
+
+        if (pathname === "/" && targetId !== "about" && targetId !== "experience") {
+            const el = document.getElementById(targetId);
+            if (el) {
+                e.preventDefault();
+                el.scrollIntoView({ behavior: scrollBehavior });
+                setSpy({ key: routeKey, id: targetId });
+            }
+        }
+    };
 
     // Lock body scroll and listen for Escape while mobile overlay is open
     useEffect(() => {
@@ -105,21 +210,25 @@ export default function Navbar() {
                     className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-16 xl:px-20"
                 >
                     {/* Logo */}
-                    <motion.a
-                        href="#home"
-                        onClick={() => setMenuOpen(false)}
+                    <motion.div
                         initial={prefersReducedMotion ? false : { opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={enterTransition(0)}
-                        className={`inline-flex shrink-0 items-center ${FOCUS_RING}`}
+                        className="inline-flex shrink-0 items-center"
                     >
-                        <img
-                            src="/assets/logo.png"
-                            alt="KD.CODE Home"
-                            draggable="false"
-                            className="h-10 w-auto md:h-12"
-                        />
-                    </motion.a>
+                        <Link
+                            to="/#home"
+                            onClick={() => handleNavClick("home")}
+                            className={`inline-flex shrink-0 items-center ${FOCUS_RING}`}
+                        >
+                            <img
+                                src="/assets/logo.png"
+                                alt="KD.CODE Home"
+                                draggable="false"
+                                className="h-10 w-auto md:h-12"
+                            />
+                        </Link>
+                    </motion.div>
 
                     {/* Desktop links */}
                     <ul className="hidden items-center gap-6 md:flex lg:gap-8">
@@ -132,8 +241,9 @@ export default function Navbar() {
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={enterTransition(i + 1)}
                                 >
-                                    <a
-                                        href={link.href}
+                                    <Link
+                                        to={link.to}
+                                        onClick={(e) => handleNavClick(link.id, e)}
                                         aria-current={isActive ? "page" : undefined}
                                         className={`group  font-semibold relative flex flex-col items-center pt-1 font-['Zen_Kaku_Gothic_New',sans-serif] text-[14px] uppercase tracking-[0.2em] transition-colors duration-200 hover:text-[#E8101A] ${isActive ? "text-[#E8101A]" : "text-[#1E1E1E]"
                                             } ${FOCUS_RING}`}
@@ -151,7 +261,7 @@ export default function Navbar() {
                                         >
                                             {link.jp}
                                         </span>
-                                    </a>
+                                    </Link>
                                 </motion.li>
                             );
                         })}
@@ -231,9 +341,9 @@ export default function Navbar() {
                                                 : { duration: 0.35, delay: 0.12 + i * 0.07, ease: "easeOut" }
                                         }
                                     >
-                                        <a
-                                            href={link.href}
-                                            onClick={() => setMenuOpen(false)}
+                                        <Link
+                                            to={link.to}
+                                            onClick={(e) => handleNavClick(link.id, e)}
                                             aria-current={isActive ? "page" : undefined}
                                             className={`group flex flex-col items-center transition-colors duration-200 hover:text-[#E8101A] ${isActive ? "text-[#E8101A]" : "text-[#1E1E1E]"
                                                 } ${FOCUS_RING}`}
@@ -244,7 +354,7 @@ export default function Navbar() {
                                             <span className="mt-1 font-['Shippori_Mincho',serif] text-xs tracking-[0.2em] text-[#4A4A4C]">
                                                 {link.jp}
                                             </span>
-                                        </a>
+                                        </Link>
                                     </motion.li>
                                 );
                             })}

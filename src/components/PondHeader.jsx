@@ -23,11 +23,11 @@ const WATER_BG = [
 ].join(", ");
 
 const WATER_MASK =
-    "linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 24%, #000 68%, transparent)";
+    "linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent)";
 
 const SHEEN_STREAKS = [
-    { top: "26%", left: "10%", width: "34%", fromX: -12, toX: 16, dur: 10.5, delay: -2.2 },
-    { top: "50%", left: "34%", width: "42%", fromX: 14, toX: -14, dur: 13.5, delay: -6.0 },
+    { top: "28%", left: "10%", width: "34%", fromX: -12, toX: 16, dur: 10.5, delay: -2.2 },
+    { top: "52%", left: "34%", width: "42%", fromX: 14, toX: -14, dur: 13.5, delay: -6.0 },
     { top: "74%", left: "22%", width: "30%", fromX: -10, toX: 14, dur: 15.8, delay: -9.4 },
 ];
 
@@ -35,12 +35,12 @@ const STRIP_DURATIONS = [3.1, 3.6, 4.2, 3.3, 3.9, 4.6, 3.0, 3.8, 4.4, 3.4, 4.1, 
 
 function ReflectionLines({ jp, title }) {
     return (
-        <div className="flex flex-col items-start justify-center gap-[6px] text-left">
-            <span className="font-['Shippori_Mincho',serif] text-[68px] font-bold leading-none text-[#1E1E1E] sm:text-[82px] md:text-[clamp(72px,10vw,122px)]">
+        <div className="flex flex-col items-start justify-center gap-[5px] text-left">
+            <span className="font-['Shippori_Mincho',serif] text-[58px] font-bold leading-none text-[#1E1E1E] sm:text-[68px] md:text-[86px]">
                 {jp}
             </span>
             <span
-                className="font-['Zen_Kaku_Gothic_New',sans-serif] text-[clamp(16px,2.2vw,28px)] font-bold uppercase leading-none tracking-[0.26em] text-[#E8101A] md:tracking-[0.34em]"
+                className="font-['Zen_Kaku_Gothic_New',sans-serif] text-[15px] font-bold uppercase leading-none tracking-[0.26em] text-[#E8101A] sm:text-[18px] md:text-[22px] md:tracking-[0.34em]"
                 style={{ mixBlendMode: "multiply" }}
             >
                 {title}
@@ -108,7 +108,7 @@ export default function PondHeader({ id, jp, title, note, className = "", childr
 
                 gsap.fromTo(
                     words,
-                    { y: 34, opacity: 0 },
+                    { y: 28, opacity: 0 },
                     {
                         y: 0,
                         opacity: 0.88,
@@ -143,9 +143,9 @@ export default function PondHeader({ id, jp, title, note, className = "", childr
                 // Subtle scroll parallax depth on leaves & ripples layer
                 gsap.fromTo(
                     fxLayer,
-                    { y: 14 },
+                    { y: 8 },
                     {
-                        y: -14,
+                        y: -8,
                         ease: "none",
                         scrollTrigger: {
                             trigger: band,
@@ -175,7 +175,7 @@ export default function PondHeader({ id, jp, title, note, className = "", childr
                 // 3. 14 reflection strips: idle ripple + scroll-scrubbed wave across slices
                 const stripBoostEls = gsap.utils.toArray("[data-pond-strip-boost]");
                 gsap.utils.toArray("[data-pond-strip]").forEach((el, i) => {
-                    const amp = 1.4 + (i / (STRIP_COUNT - 1)) * 1.0;
+                    const amp = 1.3 + (i / (STRIP_COUNT - 1)) * 0.9;
                     const dur = STRIP_DURATIONS[i % STRIP_DURATIONS.length];
                     gsap.fromTo(
                         el,
@@ -251,8 +251,8 @@ export default function PondHeader({ id, jp, title, note, className = "", childr
                             ring.className = "pointer-events-none absolute rounded-full will-change-transform";
                             ring.style.left = `${x}px`;
                             ring.style.top = `${y}px`;
-                            ring.style.width = "10px";
-                            ring.style.height = "10px";
+                            ring.style.width = "9px";
+                            ring.style.height = "9px";
                             ring.style.border =
                                 r === 2
                                     ? "1px solid rgba(232, 16, 26, 0.28)"
@@ -264,11 +264,11 @@ export default function PondHeader({ id, jp, title, note, className = "", childr
                                 ring,
                                 { xPercent: -50, yPercent: -50, scaleX: 1, scaleY: 0.35, opacity: 0.8 },
                                 {
-                                    scaleX: 12,
-                                    scaleY: 4.2,
+                                    scaleX: 11,
+                                    scaleY: 3.8,
                                     opacity: 0,
-                                    duration: 2.4,
-                                    delay: r * 0.45,
+                                    duration: 2.3,
+                                    delay: r * 0.44,
                                     ease: "power1.out",
                                     onComplete: () => ring.remove(),
                                 }
@@ -288,16 +288,16 @@ export default function PondHeader({ id, jp, title, note, className = "", childr
 
                     const isDesktop = bandW >= 768;
                     const size = isDesktop
-                        ? gsap.utils.random(34, 56)
-                        : gsap.utils.random(26, 40);
+                        ? gsap.utils.random(30, 48)
+                        : gsap.utils.random(24, 34);
                     const xRatio =
                         Math.random() < 0.55
                             ? gsap.utils.random(0.08, 0.44)
                             : gsap.utils.random(0.45, 0.9);
                     const startX = bandW * xRatio;
                     const waterlineY = bandH * 0.86;
-                    const fallDur = gsap.utils.random(2.6, 4.0);
-                    const swayAmp = gsap.utils.random(16, 26);
+                    const fallDur = gsap.utils.random(2.4, 3.6);
+                    const swayAmp = gsap.utils.random(14, 22);
                     const swayDir = Math.random() < 0.5 ? -1 : 1;
                     const floatDrift = gsap.utils.random(-12, 12);
 
@@ -422,14 +422,14 @@ export default function PondHeader({ id, jp, title, note, className = "", childr
         <section
             id={id}
             ref={rootRef}
-            className={`scroll-mt-20 overflow-x-clip bg-[#F7F2E8] pb-6 pt-[90px] ${className}`}
+            className={`scroll-mt-20 overflow-x-clip bg-[#F7F2E8] pb-4 pt-12 md:pt-14 ${className}`}
         >
             <h2 className="sr-only">{title}</h2>
 
             {/* Full-viewport-width pond band (no opacity/mask on the wrapper itself) */}
             <div
                 ref={bandRef}
-                className="relative left-1/2 h-[220px] w-screen -translate-x-1/2 overflow-hidden md:h-[280px]"
+                className="relative left-1/2 h-[176px] w-screen -translate-x-1/2 overflow-hidden md:h-[216px]"
             >
                 {/* (a) Soft-edged water layer melting into the cream paper on all four sides */}
                 <div
@@ -478,7 +478,7 @@ export default function PondHeader({ id, jp, title, note, className = "", childr
                 </div>
 
                 {/* (b) Content row aligned inside max-w-[1440px]: rippling reflection left, single-line note right */}
-                <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col items-start justify-center gap-3 px-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-10 lg:px-16 xl:px-20">
+                <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col items-start justify-center gap-1.5 px-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-10 lg:px-16 xl:px-20">
                     {/* Left rippling reflection (0.88 opacity on the group so overlapping strips never double-paint) */}
                     <div
                         ref={wordsRef}
@@ -565,7 +565,7 @@ export default function PondHeader({ id, jp, title, note, className = "", childr
                                 aria-hidden="true"
                                 className="hidden h-px w-6 shrink-0 bg-[#E8101A]/75 sm:block"
                             />
-                            <p className="font-['Zen_Kaku_Gothic_New',sans-serif] text-[13px] tracking-[0.04em] text-[#4A4A4C] sm:max-w-[300px] md:max-w-none md:text-[15px] lg:whitespace-nowrap">
+                            <p className="font-['Zen_Kaku_Gothic_New',sans-serif] text-[12px] leading-snug tracking-[0.04em] text-[#4A4A4C] sm:max-w-[300px] sm:text-[13px] md:max-w-none md:text-[15px] lg:whitespace-nowrap">
                                 {singleLineNote}
                             </p>
                         </div>

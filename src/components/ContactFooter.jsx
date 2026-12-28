@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -18,10 +19,10 @@ gsap.registerPlugin(ScrollTrigger);
 const EMAIL = "kumarpersonalacc11@gmail.com";
 
 const QUICK_LINKS = [
-    { label: "Home", jp: "ホーム", href: "#home" },
-    { label: "About", jp: "私", href: "#about" },
-    { label: "Projects", jp: "作品", href: "#projects" },
-    { label: "Experience", jp: "経験", href: "#experience" },
+    { label: "Home", jp: "ホーム", href: "/#home" },
+    { label: "About", jp: "私", href: "/about" },
+    { label: "Projects", jp: "作品", href: "/#projects" },
+    { label: "Experience", jp: "経験", href: "/about#experience" },
 ];
 
 const SOCIAL_LINKS = [
@@ -253,15 +254,15 @@ export default function ContactFooter() {
                         <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
                             {QUICK_LINKS.map((link) => (
                                 <li key={link.href}>
-                                    <a
-                                        href={link.href}
+                                    <Link
+                                        to={link.href}
                                         className={`group inline-flex items-baseline gap-2 font-['Zen_Kaku_Gothic_New',sans-serif] text-xs uppercase tracking-[0.18em] text-[#1E1E1E] transition-colors duration-200 hover:text-[#E8101A] ${FOCUS_RING}`}
                                     >
                                         <span>{link.label}</span>
                                         <span className="font-['Shippori_Mincho',serif] text-[10px] text-[#4A4A4C] opacity-60 transition-opacity group-hover:opacity-100">
                                             {link.jp}
                                         </span>
-                                    </a>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>
@@ -306,16 +307,17 @@ export default function ContactFooter() {
                         © {year} Kumar · Crafted with craft &amp; ink.
                     </p>
 
-                    <a
-                        href="#home"
-                        className={`group inline-flex items-center gap-2 font-['Zen_Kaku_Gothic_New',sans-serif] text-xs uppercase tracking-[0.2em] text-[#1E1E1E] transition-colors duration-200 hover:text-[#E8101A] ${FOCUS_RING}`}
+                    <button
+                        type="button"
+                        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                        className={`group inline-flex cursor-pointer items-center gap-2 font-['Zen_Kaku_Gothic_New',sans-serif] text-xs uppercase tracking-[0.2em] text-[#1E1E1E] transition-colors duration-200 hover:text-[#E8101A] ${FOCUS_RING}`}
                     >
                         <span>Back to top</span>
                         <ArrowUpIcon
                             size={14}
                             className="transition-transform duration-200 group-hover:-translate-y-0.5"
                         />
-                    </a>
+                    </button>
                 </div>
             </div>
         </footer>

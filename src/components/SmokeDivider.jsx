@@ -137,8 +137,8 @@ export default function SmokeDivider() {
             <div
                 className="pointer-events-none absolute left-0 w-full overflow-x-clip"
                 style={{
-                    height: "clamp(260px, 40vh, 460px)",
-                    top: "clamp(-230px, -20vh, -130px)",
+                    height: "clamp(150px, 18vh, 220px)",
+                    top: "clamp(-110px, -9vh, -75px)",
                 }}
             >
                 {/* 1. Base gradient: transparent top -> solid --next-bg by the seam & lower half */}

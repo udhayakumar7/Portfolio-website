@@ -1,775 +1,408 @@
-import { useEffect, useId, useRef, useState } from "react";
-import {
-    motion,
-    useInView,
-    useMotionValue,
-    useReducedMotion,
-    useScroll,
-    useSpring,
-    useTransform,
-} from "motion/react";
+import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 
-const GITHUB_URL = "https://github.com/udhayakumar7";
-
-// Featured projects (rows 1-2 of the 3x3 grid) — edit copy, stacks, or URLs here.
 const PROJECTS = [
     {
-        id: "boltzhead",
-        no: "壱",
-        title: "Boltzhead",
-        category: "Creative landing page",
+        id: "harini-store",
+        no: "01",
+        title: "Harini Store",
+        category: "E-Commerce",
+        year: "2026",
+        kanji: "店",
+        description: "Full-stack online store built around curated product collections, fast category filtering, and a smooth cart experience.",
+        highlights: [
+            "Dynamic catalogue search, variant pricing and category filters",
+            "End-to-end cart state and clean responsive checkout flow",
+        ],
+        stack: ["React", "Tailwind CSS", "Node.js", "MongoDB"],
+        live: "https://hs-store-ten.vercel.app/",
+        image: "/assets/harini-store.webp",
+    },
+    {
+        id: "forge-athletics",
+        no: "02",
+        title: "Forge Athletics",
+        category: "Fitness Brand",
         year: "2025",
-        description: "Bold collage-driven creative brand landing page with kinetic motion.",
+        kanji: "力",
+        description: "High-energy fitness and strength club website structured to showcase coaching programs and membership tiers.",
+        highlights: [
+            "Scroll-choreographed hero sections powered by Motion and GSAP",
+            "Interactive program breakdowns and membership comparisons",
+        ],
+        stack: ["React", "Tailwind CSS", "Motion", "GSAP"],
+        live: "https://forge-athletics-gym.netlify.app/",
+        image: "/assets/gym-app.webp",
+    },
+    {
+        id: "boltzhead",
+        no: "03",
+        title: "Boltzhead",
+        category: "Creative Landing",
+        year: "2025",
+        kanji: "雷",
+        description: "Bold collage-driven creative brand experience combining layered editorial typography with kinetic scroll motion.",
+        highlights: [
+            "Custom split-screen visual storytelling and parallax depth",
+            "Tuned 60fps micro-interactions built cleanly on Vite",
+        ],
         stack: ["React", "Tailwind CSS", "GSAP", "Vite"],
         live: "https://boltz-head.netlify.app/",
         image: "/assets/boltz-collage.webp",
     },
     {
         id: "portfolio-v1",
-        no: "弐",
+        no: "04",
         title: "Portfolio V1",
-        category: "Personal portfolio",
+        category: "Personal Site",
         year: "2025",
-        description: "First interactive developer portfolio built on modular React sections.",
+        kanji: "始",
+        description: "My first interactive developer portfolio, structured around modular project showcases and fluid section transitions.",
+        highlights: [
+            "Modular section architecture with responsive navigation",
+            "Interactive project previews paired with subtle entrance motion",
+        ],
         stack: ["React", "Tailwind CSS", "Motion", "Vite"],
         live: "https://kumar-react-dev.netlify.app/",
         image: "/assets/portfolio-v1.webp",
     },
     {
         id: "disney-clone",
-        no: "参",
+        no: "05",
         title: "Disney Clone",
-        category: "Movie streaming app",
+        category: "Streaming App",
         year: "2025",
-        description: "Streaming web app with curated brand hubs, trailers and fast search.",
+        kanji: "映",
+        description: "Movie streaming interface inspired by modern OTT hubs, featuring studio collections, trailers, and instant discovery.",
+        highlights: [
+            "Studio brand carousels backed by live TMDB metadata",
+            "Responsive media detail views with trailer playback",
+        ],
         stack: ["React", "Tailwind CSS", "TMDB API", "Vite"],
         live: "https://newdisney.netlify.app/",
         image: "/assets/movie-app.webp",
     },
     {
-        id: "forge-athletics",
-        no: "四",
-        title: "Forge Athletics",
-        category: "Gym / fitness website",
-        year: "2025",
-        description: "High-energy fitness brand site highlighting programs and training tiers.",
-        stack: ["React", "Tailwind CSS", "Motion", "GSAP"],
-        live: "https://forge-athletics-gym.netlify.app/",
-        image: "/assets/gym-app.webp",
-    },
-    {
-        id: "harini-store",
-        no: "五",
-        title: "Harini Store",
-        category: "E-commerce store",
-        year: "2026",
-        description: "Modern online storefront with clean collections, filters and cart.",
-        stack: ["React", "Tailwind CSS", "Node.js", "MongoDB"],
-        live: "https://hs-store-ten.vercel.app/",
-        image: "/assets/harini-store.webp",
-    },
-    {
         id: "ai-app",
-        no: "六",
+        no: "06",
         title: "AI App",
-        category: "AI web app",
+        category: "AI Workspace",
         year: "2026",
-        description: "Focused AI workspace crafted for streamlined prompts and quick replies.",
+        kanji: "智",
+        description: "Focused AI web workspace engineered for structured prompting, clean multi-turn threads, and rapid responses.",
+        highlights: [
+            "Distraction-free conversation canvas with prompt templates",
+            "Lightweight Node & Express API orchestration",
+        ],
         stack: ["React", "Node.js", "Express", "AI API"],
         image: "/assets/ai-app.webp",
     },
 ];
 
-// Row 3 compact exploration links (2 per column cell on desktop)
-const EXPLORE_LINKS = [
-    { no: "七", title: "Portfolio V2", url: "https://kumar-reactdev.netlify.app/index.html" },
-    { no: "八", title: "Vishal UX", url: "https://vishal-ux.netlify.app/" },
-    { no: "九", title: "DeepSeek V2 Clone", url: "https://deep-seek-v2-785c.vercel.app/" },
-    { no: "十", title: "Harini Verse V1", url: "https://harini-verse-v1.vercel.app/" },
-    { no: "十一", title: "GSAP Portfolio", url: "https://portfolio-gsap-kumar.netlify.app/" },
-    { no: "十二", title: "CRM Admin", url: "https://crm-admin-new.netlify.app/" },
+const ALSO_EXPLORE = [
+    { no: "一", title: "Portfolio V2", url: "https://kumar-reactdev.netlify.app/index.html" },
+    { no: "二", title: "Vishal UX", url: "https://vishal-ux.netlify.app/" },
+    { no: "三", title: "DeepSeek V2", url: "https://deep-seek-v2-785c.vercel.app/" },
+    { no: "四", title: "Harini Verse V1", url: "https://harini-verse-v1.vercel.app/" },
+    { no: "五", title: "GSAP Portfolio", url: "https://portfolio-gsap-kumar.netlify.app/" },
+    { no: "六", title: "CRM Admin", url: "https://crm-admin-new.netlify.app/" },
 ];
 
-const EXPLORE_GROUPS = [
-    EXPLORE_LINKS.slice(0, 2),
-    EXPLORE_LINKS.slice(2, 4),
-    EXPLORE_LINKS.slice(4, 6),
-];
+const PANEL_ANGLES = [12, -12, 12, -12];
+const VIEWPORT = { once: true, amount: 0.15 };
 
 const FOCUS_RING =
-    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8101A]";
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5131A]";
 
-const WIPE_CLOSED = "polygon(118% 0%, 118% 0%, 100% 100%, 100% 100%)";
-const WIPE_OPEN = "polygon(0% 0%, 118% 0%, 100% 100%, -18% 100%)";
+function ByobuScreen({ project, index, hovered, reducedMotion }) {
+    const [failed, setFailed] = useState(false);
 
-function BrowserMockup({ title, kanji }) {
-    return (
-        <svg
-            viewBox="0 0 640 400"
-            preserveAspectRatio="xMidYMid slice"
-            role="img"
-            aria-label={`Preview mockup of ${title}`}
-            className="block h-full w-full select-none bg-[#F7F2E8]"
-        >
-            <rect x="0" y="0" width="640" height="400" fill="#F7F2E8" />
-            <rect x="0" y="0" width="640" height="36" fill="#EFE9DB" />
-            <line x1="0" y1="36" x2="640" y2="36" stroke="#1E1E1E" strokeOpacity="0.15" />
-
-            {/* Three window dots */}
-            <circle cx="24" cy="18" r="5" fill="#E8101A" />
-            <circle cx="42" cy="18" r="5" fill="#1E1E1E" fillOpacity="0.45" />
-            <circle cx="60" cy="18" r="5" fill="#1E1E1E" fillOpacity="0.25" />
-
-            {/* Address bar */}
-            <rect x="96" y="10" width="240" height="16" rx="2" fill="#1E1E1E" fillOpacity="0.08" />
-
-            {/* Project kanji at 10% opacity */}
-            <text
-                x="512"
-                y="316"
-                textAnchor="middle"
-                fill="#1E1E1E"
-                fillOpacity="0.1"
-                fontSize="220"
-                fontWeight="700"
-                style={{ fontFamily: '"Shippori Mincho", serif' }}
-            >
-                {kanji}
-            </text>
-
-            {/* Wireframe bars */}
-            <rect x="44" y="72" width="144" height="14" rx="2" fill="#E8101A" />
-            <rect x="44" y="104" width="320" height="20" rx="2" fill="#1E1E1E" fillOpacity="0.78" />
-            <rect x="44" y="138" width="250" height="14" rx="2" fill="#4A4A4C" fillOpacity="0.45" />
-            <rect x="44" y="164" width="212" height="14" rx="2" fill="#4A4A4C" fillOpacity="0.3" />
-
-            <rect
-                x="44"
-                y="214"
-                width="260"
-                height="132"
-                rx="2"
-                fill="#EFE9DB"
-                stroke="#1E1E1E"
-                strokeOpacity="0.15"
-            />
-            <rect
-                x="324"
-                y="214"
-                width="260"
-                height="132"
-                rx="2"
-                fill="#EFE9DB"
-                stroke="#1E1E1E"
-                strokeOpacity="0.15"
-            />
-            <rect x="64" y="238" width="112" height="10" rx="2" fill="#4A4A4C" fillOpacity="0.55" />
-            <rect x="64" y="260" width="164" height="10" rx="2" fill="#4A4A4C" fillOpacity="0.35" />
-            <rect x="344" y="238" width="96" height="10" rx="2" fill="#E8101A" fillOpacity="0.9" />
-            <rect x="344" y="260" width="152" height="10" rx="2" fill="#4A4A4C" fillOpacity="0.35" />
-        </svg>
-    );
-}
-
-function MaskLine({ children, show, delay = 0, reducedMotion, className = "" }) {
-    if (reducedMotion) {
+    if (failed) {
         return (
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: show ? 1 : 0 }}
-                transition={{ duration: 0.3 }}
-                className={className}
-            >
-                {children}
-            </motion.div>
+            <div className="flex aspect-[16/10] w-full items-center justify-center rounded-[4px] border-[3px] border-[#1A1716] bg-[#F6F2E8] p-6 text-center shadow-sm">
+                <span className="font-['Shippori_Mincho',serif] text-2xl font-bold text-[#1A1716]/60">
+                    {project.title}
+                </span>
+            </div>
         );
     }
 
     return (
-        <span className={`block overflow-hidden pb-0.5 -mb-0.5 ${className}`}>
-            <motion.span
-                className="block will-change-transform"
-                initial={{ y: "110%" }}
-                animate={{ y: show ? "0%" : "110%" }}
-                transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+        <div className="relative mx-auto w-full max-w-[660px]">
+            {/* 4-panel folding screen (byobu) */}
+            <div
+                className="grid aspect-[16/10] w-full grid-cols-4 gap-[2px] sm:gap-[3px]"
+                style={{ perspective: "1400px" }}
             >
-                {children}
-            </motion.span>
-        </span>
+                {PANEL_ANGLES.map((angle, panelIdx) => {
+                    const targetRotateY = reducedMotion || hovered ? 0 : angle;
+                    const isShaded = !reducedMotion && !hovered && panelIdx % 2 === 1;
+
+                    return (
+                        <div
+                            key={panelIdx}
+                            className="relative h-full w-full overflow-hidden rounded-[2px] border-[3px] border-[#1A1716] bg-[#1A1716] shadow-[0_8px_18px_rgba(26,23,22,0.14)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:border-[4px]"
+                            style={{
+                                transform: `rotateY(${targetRotateY}deg)`,
+                                transformOrigin: "center center",
+                            }}
+                        >
+                            {/* Subtle panel shade so folded leaves catch depth before flattening */}
+                            <div
+                                className={`relative h-full w-full overflow-hidden transition-opacity duration-500 ${
+                                    isShaded ? "opacity-90" : "opacity-100"
+                                }`}
+                            >
+                                <img
+                                    src={project.image}
+                                    alt={panelIdx === 0 ? `Screenshot of ${project.title}` : ""}
+                                    aria-hidden={panelIdx === 0 ? undefined : "true"}
+                                    width={1600}
+                                    height={1000}
+                                    loading={index === 0 ? "eager" : "lazy"}
+                                    decoding="async"
+                                    draggable="false"
+                                    onError={() => setFailed(true)}
+                                    style={{
+                                        width: "400%",
+                                        maxWidth: "none",
+                                        height: "100%",
+                                        left: `${-panelIdx * 100}%`,
+                                    }}
+                                    className="pointer-events-none absolute top-0 block object-cover"
+                                />
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+
+            {/* Soft shadow underneath the folding screen */}
+            <div
+                aria-hidden="true"
+                className="mx-auto mt-3 h-3 w-[86%] rounded-full bg-[#1A1716]/18 blur-[10px]"
+            />
+        </div>
     );
 }
 
-function ProjectCard({ project, index, hasFinePointer, reducedMotion }) {
-    const cardRef = useRef(null);
-    const inView = useInView(cardRef, { once: true, amount: 0.15 });
-    const [failed, setFailed] = useState(false);
-    const [hovered, setHovered] = useState(false);
+function ProjectRow({ project, index, reducedMotion }) {
+    const [rowHovered, setRowHovered] = useState(false);
+    const reverse = index % 2 === 1;
 
-    const staggerDelay = (index % 3) * 0.08 + Math.floor(index / 3) * 0.08;
-
-    // 3D tilt + opposite image parallax (fine pointers only)
-    const rawTiltX = useMotionValue(0);
-    const rawTiltY = useMotionValue(0);
-    const rawImgX = useMotionValue(0);
-    const rawImgY = useMotionValue(0);
-
-    const springCfg = { stiffness: 160, damping: 22 };
-    const tiltX = useSpring(rawTiltX, springCfg);
-    const tiltY = useSpring(rawTiltY, springCfg);
-    const imgX = useSpring(rawImgX, springCfg);
-    const imgY = useSpring(rawImgY, springCfg);
-
-    const canAnimateHover = hasFinePointer && !reducedMotion;
-
-    const handlePointerMove = (e) => {
-        if (!canAnimateHover || e.pointerType === "touch" || !cardRef.current) return;
-        const rect = cardRef.current.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        rawTiltX.set(-ny * 4);
-        rawTiltY.set(nx * 4);
-        rawImgX.set(-nx * 6);
-        rawImgY.set(-ny * 6);
-    };
-
-    const handlePointerEnter = (e) => {
-        if (e.pointerType === "touch") return;
-        setHovered(true);
-    };
-
-    const handlePointerLeave = () => {
-        setHovered(false);
-        rawTiltX.set(0);
-        rawTiltY.set(0);
-        rawImgX.set(0);
-        rawImgY.set(0);
-    };
-
-    const cardContent = (
-        <motion.div
-            animate={
-                !reducedMotion && inView
-                    ? { x: [0, -2, 2, 0] }
-                    : { x: 0 }
+    return (
+        <motion.article
+            onMouseEnter={() => setRowHovered(true)}
+            onMouseLeave={() => setRowHovered(false)}
+            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT}
+            transition={
+                reducedMotion
+                    ? { duration: 0 }
+                    : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
             }
-            transition={{ duration: 0.2, delay: staggerDelay + 0.72, ease: "easeInOut" }}
-            className={`relative z-10 flex h-full flex-col bg-[#EFE9DB] p-[12px] transition-shadow duration-300 ${
-                hovered && canAnimateHover ? "shadow-[0_16px_36px_rgba(30,30,30,0.1)]" : ""
+            className={`group/row grid grid-cols-1 items-stretch gap-6 lg:gap-8 ${
+                reverse ? "lg:grid-cols-[65fr_35fr]" : "lg:grid-cols-[35fr_65fr]"
             }`}
         >
-            {/* Outer 1px charcoal/60 & inner inset 6px charcoal/20 frame */}
+            {/* Text card (35% desktop; below screen on mobile) */}
             <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20 border border-[#1E1E1E]/60"
+                className={`order-2 flex flex-col justify-between rounded-[28px] border border-[#1A1716]/12 bg-[#FBF9F4] p-7 transition-colors duration-300 group-hover/row:border-[#E5131A]/30 sm:p-9 ${
+                    reverse ? "lg:order-2" : "lg:order-1"
+                }`}
             >
-                <div className="absolute inset-[6px] border border-[#1E1E1E]/20" />
-            </div>
-
-            {/* Top & bottom 6px charcoal scroll rods */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[6px] bg-[#1E1E1E]"
-            />
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[6px] bg-[#1E1E1E]"
-            />
-
-            {/* Bottom 2px crimson line that draws left-to-right on hover */}
-            <motion.div
-                aria-hidden="true"
-                initial={false}
-                animate={{ scaleX: hovered && canAnimateHover ? 1 : 0 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformOrigin: "left" }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[2px] bg-[#E8101A]"
-            />
-
-            {/* Image area (aspect-[16/10]) */}
-            <div className="relative z-10 aspect-[16/10] w-full overflow-hidden bg-[#F7F2E8]">
-                <motion.div
-                    initial={
-                        reducedMotion
-                            ? { opacity: 0 }
-                            : { clipPath: WIPE_CLOSED }
-                    }
-                    animate={
-                        reducedMotion
-                            ? { opacity: inView ? 1 : 0 }
-                            : { clipPath: inView ? WIPE_OPEN : WIPE_CLOSED }
-                    }
-                    transition={
-                        reducedMotion
-                            ? { duration: 0.3 }
-                            : {
-                                  duration: 0.7,
-                                  delay: staggerDelay,
-                                  ease: [0.7, 0, 0.2, 1],
-                              }
-                    }
-                    className="h-full w-full will-change-[clip-path]"
-                >
-                    <motion.div
-                        style={canAnimateHover ? { x: imgX, y: imgY } : undefined}
-                        className="h-full w-full"
-                    >
-                        {failed ? (
-                            <BrowserMockup title={project.title} kanji={project.no} />
-                        ) : (
-                            <img
-                                src={project.image}
-                                alt={`Screenshot of ${project.title}`}
-                                width={1600}
-                                height={1000}
-                                loading="lazy"
-                                decoding="async"
-                                draggable="false"
-                                onError={() => setFailed(true)}
-                                className={`block h-full w-full object-cover transition-[transform,filter] duration-700 ease-out ${
-                                    hovered && canAnimateHover
-                                        ? "scale-[1.06] [filter:grayscale(0)_sepia(0)]"
-                                        : "scale-100 [filter:grayscale(0.35)_sepia(0.08)]"
-                                }`}
-                            />
-                        )}
-                    </motion.div>
-                </motion.div>
-
-                {/* 2px crimson katana blade sweeping across the slanted clip edge */}
-                {!reducedMotion && inView && (
-                    <motion.div
-                        aria-hidden="true"
-                        initial={{ x: "100%", opacity: 1 }}
-                        animate={{ x: "-18%", opacity: [1, 1, 0] }}
-                        transition={{
-                            x: { duration: 0.7, delay: staggerDelay, ease: [0.7, 0, 0.2, 1] },
-                            opacity: {
-                                duration: 0.7,
-                                delay: staggerDelay,
-                                times: [0, 0.85, 1],
-                                ease: "easeOut",
-                            },
-                        }}
-                        className="pointer-events-none absolute inset-0 z-20 will-change-transform"
-                    >
-                        <svg
-                            viewBox="0 0 100 100"
-                            preserveAspectRatio="none"
-                            className="h-full w-full overflow-visible"
-                            style={{ filter: "drop-shadow(0 0 6px rgba(232, 16, 26, 0.6))" }}
-                        >
-                            <line
-                                x1="18"
-                                y1="0"
-                                x2="0"
-                                y2="100"
-                                stroke="#E8101A"
-                                strokeWidth="2"
-                                vectorEffect="non-scaling-stroke"
-                            />
-                        </svg>
-                    </motion.div>
-                )}
-
-                {/* Hanko seal 匠 */}
-                <motion.div
-                    aria-hidden="true"
-                    initial={
-                        reducedMotion
-                            ? { opacity: 0, scale: 1, rotate: -5 }
-                            : { opacity: 0, scale: 1.8, rotate: -5 }
-                    }
-                    animate={
-                        inView
-                            ? { opacity: 0.95, scale: 1, rotate: -5 }
-                            : reducedMotion
-                              ? { opacity: 0, scale: 1, rotate: -5 }
-                              : { opacity: 0, scale: 1.8, rotate: -5 }
-                    }
-                    transition={
-                        reducedMotion
-                            ? { duration: 0.3 }
-                            : {
-                                  duration: 0.35,
-                                  delay: staggerDelay + 0.42,
-                                  ease: "backIn",
-                              }
-                    }
-                    className="pointer-events-none absolute right-2.5 top-2.5 z-30 grid h-10 w-10 select-none place-items-center bg-[#E8101A] font-['Shippori_Mincho',serif] text-base font-bold text-white will-change-transform"
-                >
-                    匠
-                </motion.div>
-            </div>
-
-            {/* Card copy */}
-            <div className="relative z-10 flex flex-1 flex-col px-2.5 pb-3 pt-4">
-                {/* Kanji number + category · year */}
-                <MaskLine show={inView} delay={staggerDelay + 0.18} reducedMotion={reducedMotion}>
+                <div>
+                    {/* Index + "Design + Code" with thin rule + category · year */}
                     <div className="flex items-center gap-2.5">
                         <span
                             aria-hidden="true"
-                            className="font-['Shippori_Mincho',serif] text-[26px] font-bold leading-none transition-colors duration-300"
-                            style={{
-                                color: hovered && canAnimateHover ? "#E8101A" : "transparent",
-                                WebkitTextStroke: "1.2px #E8101A",
-                            }}
-                        >
-                            {project.no}
+                            className="inline-block h-2 w-2 shrink-0 bg-[#E5131A]"
+                        />
+                        <span className="font-['Zen_Kaku_Gothic_New',sans-serif] text-xs font-semibold uppercase tracking-[0.2em] text-[#1A1716]/80">
+                            Design + Code
                         </span>
-                        <p className="font-['Zen_Kaku_Gothic_New',sans-serif] text-[11px] uppercase tracking-[0.25em]">
-                            <span className="text-[#E8101A]">{project.category}</span>
-                            <span aria-hidden="true" className="mx-1.5 text-[#E8101A]">
-                                ·
-                            </span>
-                            <span className="text-[#4A4A4C]">{project.year}</span>
-                        </p>
+                        <span aria-hidden="true" className="h-px flex-1 bg-[#1A1716]/15" />
+                        <span className="font-['Zen_Kaku_Gothic_New',sans-serif] text-xs font-semibold uppercase tracking-[0.18em] text-[#E5131A]">
+                            {project.year}
+                        </span>
                     </div>
-                </MaskLine>
 
-                {/* Title */}
-                <MaskLine
-                    show={inView}
-                    delay={staggerDelay + 0.25}
-                    reducedMotion={reducedMotion}
-                    className="mt-2.5"
-                >
-                    <h3 className="font-['Zen_Kaku_Gothic_New',sans-serif] text-xl font-bold leading-snug text-[#1E1E1E]">
+                    {/* Category label & large serif title */}
+                    <p className="mt-5 font-['Zen_Kaku_Gothic_New',sans-serif] text-xs font-medium uppercase tracking-[0.22em] text-[#E5131A]">
+                        {project.category}
+                    </p>
+                    <h3 className="mt-1.5 font-['Shippori_Mincho',serif] text-[clamp(28px,2.8vw,38px)] font-bold leading-[1.15] text-[#1A1716]">
                         {project.title}
                     </h3>
-                </MaskLine>
 
-                {/* Description */}
-                <MaskLine
-                    show={inView}
-                    delay={staggerDelay + 0.32}
-                    reducedMotion={reducedMotion}
-                    className="mt-2"
-                >
-                    <p className="font-['Zen_Kaku_Gothic_New',sans-serif] text-sm leading-relaxed text-[#4A4A4C]">
+                    {/* Detailed description */}
+                    <p className="mt-3 font-['Zen_Kaku_Gothic_New',sans-serif] text-base leading-relaxed text-[#1A1716]/80">
                         {project.description}
                     </p>
-                </MaskLine>
 
-                {/* Stack with crimson middle dots */}
-                <MaskLine
-                    show={inView}
-                    delay={staggerDelay + 0.39}
-                    reducedMotion={reducedMotion}
-                    className="mt-3.5"
-                >
-                    <ul className="flex flex-wrap items-center gap-x-2 gap-y-1 font-['Zen_Kaku_Gothic_New',sans-serif] text-[11px] uppercase tracking-[0.15em] text-[#4A4A4C]">
-                        {project.stack.map((tech, ti) => (
-                            <li key={tech} className="inline-flex items-center">
-                                {ti > 0 && (
-                                    <span aria-hidden="true" className="mr-2 text-[#E8101A]">
-                                        ·
-                                    </span>
-                                )}
-                                <span>{tech}</span>
+                    {/* Key highlights */}
+                    <ul className="mt-4 space-y-2">
+                        {project.highlights.map((point) => (
+                            <li
+                                key={point}
+                                className="flex items-start gap-2.5 font-['Zen_Kaku_Gothic_New',sans-serif] text-sm leading-snug text-[#1A1716]/75"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#E5131A]"
+                                />
+                                <span>{point}</span>
                             </li>
                         ))}
                     </ul>
-                </MaskLine>
 
-                {/* Bottom link label or Coming soon tag */}
-                <MaskLine
-                    show={inView}
-                    delay={staggerDelay + 0.45}
-                    reducedMotion={reducedMotion}
-                    className="mt-auto pt-4"
-                >
+                    {/* Tech tags in one soft pill */}
+                    <div className="mt-5">
+                        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full bg-[#EFE9DB] px-4 py-1.5 font-['Zen_Kaku_Gothic_New',sans-serif] text-xs font-medium text-[#1A1716]">
+                            {project.stack.map((tech, idx) => (
+                                <span key={tech} className="inline-flex items-center">
+                                    {idx > 0 && (
+                                        <span aria-hidden="true" className="mr-2 text-[#E5131A]">
+                                            ·
+                                        </span>
+                                    )}
+                                    {tech}
+                                </span>
+                            ))}
+                        </span>
+                    </div>
+                </div>
+
+                <div>
+                    {/* Divider */}
+                    <div aria-hidden="true" className="my-6 h-px w-full bg-[#1A1716]/12" />
+
+                    {/* Bottom link or Coming soon */}
                     {project.live ? (
-                        <span className="relative inline-flex items-center gap-1.5 pb-1 font-['Zen_Kaku_Gothic_New',sans-serif] text-xs font-medium uppercase tracking-[0.18em] text-[#1E1E1E] transition-colors duration-200 group-hover/card:text-[#E8101A]">
-                            <span>Live site</span>
+                        <a
+                            href={project.live}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Visit live site for ${project.title}, opens in a new tab`}
+                            className={`group/btn flex min-h-[44px] items-center justify-between gap-4 font-['Zen_Kaku_Gothic_New',sans-serif] text-base font-medium text-[#1A1716] transition-colors duration-200 hover:text-[#E5131A] ${FOCUS_RING}`}
+                        >
+                            <span>Visit live site</span>
                             <span
                                 aria-hidden="true"
-                                className="inline-block transition-transform duration-200 ease-out group-hover/card:-translate-y-[3px] group-hover/card:translate-x-[3px]"
+                                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1A1716] text-base text-[#F6F2E8] transition-colors duration-300 group-hover/btn:bg-[#E5131A] group-hover/row:bg-[#E5131A]"
                             >
                                 ↗
                             </span>
+                        </a>
+                    ) : (
+                        <div className="flex min-h-[44px] items-center justify-between gap-4">
+                            <span className="inline-flex items-center gap-2 font-['Zen_Kaku_Gothic_New',sans-serif] text-base font-medium text-[#1A1716]/75">
+                                <span
+                                    aria-hidden="true"
+                                    className="h-2 w-2 rounded-full bg-[#E5131A]"
+                                />
+                                Coming soon
+                            </span>
                             <span
                                 aria-hidden="true"
-                                className="absolute bottom-0 left-0 h-[1.5px] w-full origin-left scale-x-0 bg-[#E8101A] transition-transform duration-300 ease-out group-hover/card:scale-x-100"
-                            />
-                        </span>
-                    ) : (
-                        <span className="inline-flex items-center font-['Zen_Kaku_Gothic_New',sans-serif] text-[11px] font-medium uppercase tracking-[0.18em] text-[#4A4A4C]">
-                            Coming soon · Preview only
-                        </span>
+                                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#1A1716]/20 font-['Shippori_Mincho',serif] text-sm font-bold text-[#1A1716]/55"
+                            >
+                                未
+                            </span>
+                        </div>
                     )}
-                </MaskLine>
+                </div>
             </div>
-        </motion.div>
-    );
 
-    return (
-        <div
-            ref={cardRef}
-            className="relative flex flex-col"
-            style={{ perspective: 900 }}
-        >
-            {/* Huge faint kanji peeking behind bottom-right corner */}
-            <motion.span
-                aria-hidden="true"
-                initial={false}
-                animate={
-                    reducedMotion
-                        ? { opacity: 0.06, y: 0 }
-                        : {
-                              opacity: hovered && canAnimateHover ? 0.1 : 0.06,
-                              y: hovered && canAnimateHover ? -8 : 0,
-                          }
-                }
-                transition={{ duration: 0.35, ease: "easeOut" }}
-                className="pointer-events-none absolute -bottom-5 right-2 z-0 select-none font-['Shippori_Mincho',serif] text-[128px] font-bold leading-none text-[#1E1E1E] lg:text-[148px]"
+            {/* Display panel (65% desktop; top on mobile): warm sand parchment + top-left index + top-right kanji + byobu screen */}
+            <div
+                className={`order-1 relative flex items-center justify-center overflow-hidden rounded-[28px] border border-[#1A1716]/10 bg-[#ECE5D5] px-5 py-10 sm:px-10 sm:py-12 lg:px-12 ${
+                    reverse ? "lg:order-1" : "lg:order-2"
+                }`}
             >
-                {project.no}
-            </motion.span>
+                {/* Crisp theme red numeral accent in top-left */}
+                <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-6 top-5 z-0 select-none font-['Shippori_Mincho',serif] text-sm font-bold tracking-[0.2em] text-[#E5131A] sm:left-8 sm:top-6"
+                >
+                    {project.no}
+                </span>
 
-            {project.live ? (
-                <motion.a
-                    href={project.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${project.title}, opens in a new tab`}
-                    onPointerEnter={handlePointerEnter}
-                    onPointerMove={handlePointerMove}
-                    onPointerLeave={handlePointerLeave}
-                    whileHover={canAnimateHover ? { y: -6 } : undefined}
-                    whileTap={reducedMotion ? undefined : { scale: 0.98 }}
-                    style={
-                        canAnimateHover
-                            ? { rotateX: tiltX, rotateY: tiltY, transformStyle: "preserve-3d" }
-                            : undefined
-                    }
-                    className={`group/card relative z-10 block h-full min-h-[44px] ${FOCUS_RING}`}
+                {/* Very faint ink kanji watermark in top-right corner */}
+                <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-6 top-4 z-0 select-none font-['Shippori_Mincho',serif] text-[100px] font-bold leading-none text-[#1A1716]/[0.06] sm:right-8 sm:top-5 sm:text-[132px]"
                 >
-                    {cardContent}
-                </motion.a>
-            ) : (
-                <motion.article
-                    aria-label={`${project.title} preview`}
-                    onPointerEnter={handlePointerEnter}
-                    onPointerMove={handlePointerMove}
-                    onPointerLeave={handlePointerLeave}
-                    whileHover={canAnimateHover ? { y: -6 } : undefined}
-                    whileTap={reducedMotion ? undefined : { scale: 0.98 }}
-                    style={
-                        canAnimateHover
-                            ? { rotateX: tiltX, rotateY: tiltY, transformStyle: "preserve-3d" }
-                            : undefined
-                    }
-                    className="group/card relative z-10 block h-full"
-                >
-                    {cardContent}
-                </motion.article>
-            )}
-        </div>
+                    {project.kanji}
+                </span>
+
+                <div className="relative z-10 w-full">
+                    <ByobuScreen
+                        project={project}
+                        index={index}
+                        hovered={rowHovered}
+                        reducedMotion={reducedMotion}
+                    />
+                </div>
+            </div>
+        </motion.article>
     );
 }
 
 export default function Projects() {
     const prefersReducedMotion = Boolean(useReducedMotion());
-    const sectionRef = useRef(null);
-    const exploreRef = useRef(null);
-    const headingId = useId();
-
-    const headerInView = useInView(sectionRef, { once: true, amount: 0.05 });
-    const exploreInView = useInView(exploreRef, { once: true, amount: 0.15 });
-
-    const [hasFinePointer, setHasFinePointer] = useState(false);
-
-    useEffect(() => {
-        const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
-        const update = () => setHasFinePointer(mq.matches);
-        const rafId = window.requestAnimationFrame(update);
-        mq.addEventListener("change", update);
-        return () => {
-            window.cancelAnimationFrame(rafId);
-            mq.removeEventListener("change", update);
-        };
-    }, []);
-
-    // Subtle section scroll progress line
-    const { scrollYProgress } = useScroll({
-        target: sectionRef,
-        offset: ["start end", "end end"],
-    });
-    const smoothProgress = useSpring(scrollYProgress, { stiffness: 140, damping: 24 });
-    const progressOrigin = useTransform(smoothProgress, [0, 1], [0, 1]);
 
     return (
         <section
-            ref={sectionRef}
-            aria-labelledby={headingId}
-            className="relative overflow-x-clip bg-[#F7F2E8] pb-[96px] pt-6"
+            aria-label="Projects"
+            className="overflow-x-clip bg-[#F6F2E8] pb-24 pt-6 text-[#1A1716]"
         >
-            {/* Subtle section scroll indicator on left edge */}
-            {!prefersReducedMotion && (
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-[96px] left-2 top-6 hidden w-[2px] bg-[#1E1E1E]/10 xl:block"
-                >
-                    <motion.div
-                        style={{ scaleY: progressOrigin, transformOrigin: "top" }}
-                        className="h-full w-full bg-[#E8101A]/70"
-                    />
-                </div>
-            )}
-
             <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16 xl:px-20">
-                {/* Compact section header */}
-                <header>
-                    <MaskLine show={headerInView} delay={0} reducedMotion={prefersReducedMotion}>
-                        <p className="font-['Zen_Kaku_Gothic_New',sans-serif] text-xs font-medium uppercase tracking-[0.26em] text-[#E8101A]">
-                            作品 · Selected Work
-                        </p>
-                    </MaskLine>
-
-                    <MaskLine
-                        show={headerInView}
-                        delay={0.08}
-                        reducedMotion={prefersReducedMotion}
-                        className="mt-2"
-                    >
-                        <h2
-                            id={headingId}
-                            className="font-['Shippori_Mincho',serif] text-[clamp(30px,3.6vw,48px)] font-bold leading-[1.1] text-[#1E1E1E]"
-                        >
-                            Projects
-                        </h2>
-                    </MaskLine>
-
-                    <MaskLine
-                        show={headerInView}
-                        delay={0.16}
-                        reducedMotion={prefersReducedMotion}
-                        className="mt-2.5"
-                    >
-                        <p className="max-w-xl font-['Zen_Kaku_Gothic_New',sans-serif] text-sm text-[#4A4A4C] md:text-[15px]">
-                            Six featured web builds balancing craft, speed and clarity.
-                        </p>
-                    </MaskLine>
-
-                    {/* Animated hairline under header */}
-                    <motion.div
-                        aria-hidden="true"
-                        initial={prefersReducedMotion ? false : { scaleX: 0 }}
-                        animate={
-                            prefersReducedMotion || headerInView ? { scaleX: 1 } : { scaleX: 0 }
-                        }
-                        transition={
-                            prefersReducedMotion
-                                ? { duration: 0 }
-                                : { duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }
-                        }
-                        style={{ transformOrigin: "left" }}
-                        className="mt-6 h-px w-full bg-[#1E1E1E]/15"
-                    />
-                </header>
-
-                {/* 3x3 Grid: Rows 1-2 = 6 Project Cards | Row 3 = 3 compact Also explore cells */}
-                <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+                {/* 6 alternating rows */}
+                <div className="flex flex-col gap-10 lg:gap-12">
                     {PROJECTS.map((project, index) => (
-                        <ProjectCard
+                        <ProjectRow
                             key={project.id}
                             project={project}
                             index={index}
-                            hasFinePointer={hasFinePointer}
                             reducedMotion={prefersReducedMotion}
                         />
                     ))}
-
-                    {/* Row 3: 3 compact cells (2 links each) */}
-                    {EXPLORE_GROUPS.map((pair, cellIndex) => (
-                        <motion.div
-                            key={pair[0].no}
-                            ref={cellIndex === 0 ? exploreRef : undefined}
-                            initial={
-                                prefersReducedMotion
-                                    ? false
-                                    : { opacity: 0, y: 14 }
-                            }
-                            animate={
-                                prefersReducedMotion || exploreInView
-                                    ? { opacity: 1, y: 0 }
-                                    : { opacity: 0, y: 14 }
-                            }
-                            transition={
-                                prefersReducedMotion
-                                    ? { duration: 0.3 }
-                                    : {
-                                          duration: 0.5,
-                                          delay: 0.1 + cellIndex * 0.08,
-                                          ease: [0.22, 1, 0.36, 1],
-                                      }
-                            }
-                            className="border-t border-[#1E1E1E]/15 pt-3"
-                        >
-                            {cellIndex === 0 ? (
-                                <p className="mb-1.5 flex h-5 items-center font-['Zen_Kaku_Gothic_New',sans-serif] text-[11px] font-medium uppercase tracking-[0.22em] text-[#4A4A4C]">
-                                    Also explore
-                                </p>
-                            ) : (
-                                <div aria-hidden="true" className="mb-1.5 hidden h-5 lg:block" />
-                            )}
-
-                            <ul className="divide-y divide-[#1E1E1E]/10">
-                                {pair.map((item) => (
-                                    <li key={item.url}>
-                                        <a
-                                            href={item.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label={`${item.title}, opens in a new tab`}
-                                            className={`group/exp relative flex min-h-[44px] w-full items-center gap-3 py-1.5 font-['Zen_Kaku_Gothic_New',sans-serif] text-sm font-medium text-[#1E1E1E] transition-colors duration-200 hover:text-[#E8101A] ${FOCUS_RING}`}
-                                        >
-                                            <span className="w-6 shrink-0 font-['Shippori_Mincho',serif] text-xs font-bold text-[#E8101A]">
-                                                {item.no}
-                                            </span>
-                                            <span className="transition-transform duration-200 ease-out group-hover/exp:translate-x-1">
-                                                {item.title}
-                                            </span>
-                                            <span
-                                                aria-hidden="true"
-                                                className="ml-auto inline-block transition-transform duration-200 ease-out group-hover/exp:-translate-y-[3px] group-hover/exp:translate-x-[3px]"
-                                            >
-                                                ↗
-                                            </span>
-                                            <span
-                                                aria-hidden="true"
-                                                className="absolute bottom-0 left-0 h-[1.5px] w-full origin-left scale-x-0 bg-[#E8101A] transition-transform duration-300 ease-out group-hover/exp:scale-x-100"
-                                            />
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        </motion.div>
-                    ))}
                 </div>
 
-                {/* Below the grid: right-aligned GitHub link */}
-                <div className="mt-6 flex justify-end">
-                    <a
-                        href={GITHUB_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="More work on GitHub, opens in a new tab"
-                        className={`group/gh relative inline-flex min-h-[44px] items-center gap-2 py-2 font-['Zen_Kaku_Gothic_New',sans-serif] text-xs font-medium uppercase tracking-[0.22em] text-[#1E1E1E] transition-colors duration-200 hover:text-[#E8101A] ${FOCUS_RING}`}
-                    >
-                        <span>More work on GitHub</span>
-                        <span
-                            aria-hidden="true"
-                            className="inline-block transition-transform duration-200 ease-out group-hover/gh:-translate-y-[3px] group-hover/gh:translate-x-[3px]"
-                        >
-                            ↗
-                        </span>
-                        <span
-                            aria-hidden="true"
-                            className="absolute bottom-2 left-0 h-[1.5px] w-full origin-left scale-x-0 bg-[#E8101A] transition-transform duration-300 ease-out group-hover/gh:scale-x-100"
-                        />
-                    </a>
+                {/* Also explore links */}
+                <div className="mt-16 border-t border-[#1A1716]/15 pt-10">
+                    <p className="font-['Zen_Kaku_Gothic_New',sans-serif] text-xs font-semibold uppercase tracking-[0.22em] text-[#1A1716]/65">
+                        Also explore
+                    </p>
+
+                    <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {ALSO_EXPLORE.map((item) => (
+                            <li key={item.url}>
+                                <a
+                                    href={item.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`${item.title}, opens in a new tab`}
+                                    className={`group flex min-h-[44px] items-center justify-between border-b border-[#1A1716]/10 py-2.5 font-['Zen_Kaku_Gothic_New',sans-serif] text-base font-medium text-[#1A1716] transition-colors duration-200 hover:border-[#E5131A] hover:text-[#E5131A] ${FOCUS_RING}`}
+                                >
+                                    <span className="flex items-center gap-3">
+                                        <span className="font-['Shippori_Mincho',serif] text-sm font-bold text-[#E5131A]">
+                                            {item.no}
+                                        </span>
+                                        <span>{item.title}</span>
+                                    </span>
+                                    <span
+                                        aria-hidden="true"
+                                        className="inline-block transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                                    >
+                                        ↗
+                                    </span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </div>
         </section>
