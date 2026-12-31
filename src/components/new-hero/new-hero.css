@@ -1,0 +1,804 @@
+/* ==========================================================================
+   KD.CODE – New Cinematic Japanese Parallax Hero
+   Strictly scoped under .new-hero-* classes.
+   Uses existing Navbar.jsx — no duplicate navigation styles here.
+   ========================================================================== */
+
+.new-hero-container {
+    --nh-ivory: #f4f0e6;
+    --nh-charcoal: #242424;
+    --nh-mist: #b8b9b6;
+    --nh-maple: #c92f29;
+    --nh-soft-white: #faf8f2;
+    --nh-ink: #171716;
+
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+    background-color: var(--nh-ivory);
+    color: var(--nh-charcoal);
+}
+
+/* --------------------------------------------------------------------------
+   Visual Artwork Layers (.new-hero-layers)
+   -------------------------------------------------------------------------- */
+
+.new-hero-layers {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    user-select: none;
+}
+
+.new-hero-plane {
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+}
+
+.new-hero-plane--full {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Layer 01: Sky & Sun — extra bleed so mouse + scroll lag never show edges */
+.new-hero-background {
+    position: absolute;
+    inset: -14% -5%;
+    z-index: 1;
+    will-change: transform;
+}
+
+.new-hero-background-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 68% 36%;
+    display: block;
+}
+
+/* Layer 01b: Japanese Name (クマール) between sky and mountains */
+.new-hero-jp-name {
+    position: absolute;
+    inset-x: 0;
+    left: 0;
+    right: 0;
+    top: 12vh;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    will-change: transform;
+}
+
+.new-hero-jp-name-text {
+    white-space: nowrap;
+    text-align: center;
+    font-family: "Shippori Mincho B1", "Shippori Mincho", serif;
+    font-size: clamp(92px, 19vw, 290px);
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: 0.08em;
+    color: rgba(23, 23, 22, 0.42);
+    mix-blend-mode: multiply;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 1) 38%,
+        rgba(0, 0, 0, 0.45) 70%,
+        transparent 94%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 1) 38%,
+        rgba(0, 0, 0, 0.45) 70%,
+        transparent 94%
+    );
+}
+
+/* Layer 02: Mountains — distant horizon plane with soft atmospheric recession */
+.new-hero-mountains {
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    bottom: 26%;
+    z-index: 3;
+    width: auto;
+    will-change: transform;
+}
+
+.new-hero-mountains-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    opacity: 0.78;
+    /* Soft left fade keeps headline space clean + soft bottom fade melts ridge into mist */
+    -webkit-mask-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.62) 28%, #000 48%),
+        linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, 0.35) 84%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.62) 28%, #000 48%),
+        linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, 0.35) 84%, transparent 100%);
+    mask-composite: intersect;
+}
+
+/* Layer 03: Temple Landscape — focal mid-ground plane */
+.new-hero-temple {
+    position: absolute;
+    right: -4%;
+    bottom: 1%;
+    z-index: 5;
+    width: clamp(920px, 94vw, 1720px);
+    will-change: transform;
+}
+
+.new-hero-temple-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    -webkit-mask-image: linear-gradient(to bottom, #000 84%, rgba(0, 0, 0, 0.5) 95%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 84%, rgba(0, 0, 0, 0.5) 95%, transparent 100%);
+}
+
+/* Layer 04: Samurai — distinct foreground warrior plane */
+.new-hero-samurai {
+    position: absolute;
+    left: 44%;
+    bottom: 0%;
+    z-index: 7;
+    width: clamp(290px, 28vw, 450px);
+    will-change: transform;
+}
+
+.new-hero-samurai-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    -webkit-mask-image: linear-gradient(to bottom, #000 82%, rgba(0, 0, 0, 0.45) 94%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 82%, rgba(0, 0, 0, 0.45) 94%, transparent 100%);
+}
+
+/* Maple Tree Branches — upper-right foreground canopy */
+.new-hero-maple-tree {
+    position: absolute;
+    top: 70px;
+    right: -4%;
+    z-index: 9;
+    width: clamp(300px, 36vw, 580px);
+    will-change: transform;
+}
+
+.new-hero-maple-tree-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    opacity: 0.92;
+    transform-origin: 100% 0%;
+    animation: new-hero-maple-breeze 9s ease-in-out infinite alternate;
+}
+
+@keyframes new-hero-maple-breeze {
+    0% {
+        transform: rotate(-0.4deg) translate3d(2px, 0, 0);
+    }
+    50% {
+        transform: rotate(0.9deg) translate3d(-4px, 2px, 0);
+    }
+    100% {
+        transform: rotate(-0.2deg) translate3d(1px, -1px, 0);
+    }
+}
+
+/* Layer 05: Foreground Grass — closest parallax plane */
+.new-hero-grass {
+    position: absolute;
+    right: -2%;
+    bottom: -1%;
+    z-index: 11;
+    width: clamp(270px, 29vw, 470px);
+    will-change: transform;
+}
+
+.new-hero-grass-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    transform-origin: 75% 100%;
+    animation: new-hero-grass-sway 6.5s ease-in-out infinite alternate;
+    -webkit-mask-image: linear-gradient(to bottom, #000 84%, rgba(0, 0, 0, 0.45) 95%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 84%, rgba(0, 0, 0, 0.45) 95%, transparent 100%);
+}
+
+@keyframes new-hero-grass-sway {
+    0% {
+        transform: skewX(-1.4deg) rotate(-0.3deg);
+    }
+    100% {
+        transform: skewX(1.6deg) rotate(0.5deg);
+    }
+}
+
+/* Soft bottom transition veil */
+.new-hero-bottom-blend {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 12;
+    height: 7%;
+    background: linear-gradient(
+        to bottom,
+        rgba(244, 240, 230, 0) 0%,
+        rgba(244, 240, 230, 0.22) 65%,
+        rgba(244, 240, 230, 0.52) 100%
+    );
+}
+
+/* --------------------------------------------------------------------------
+   Independent CSS Atmospheric Mist (.new-hero-mist)
+   -------------------------------------------------------------------------- */
+
+.new-hero-mist-wrap {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+}
+
+.new-hero-mist-wrap--bg {
+    z-index: 4;
+}
+
+.new-hero-mist-wrap--mid {
+    z-index: 6;
+}
+
+.new-hero-mist {
+    pointer-events: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+}
+
+.new-hero-mist--bg {
+    bottom: 14%;
+    height: 44%;
+    z-index: 4;
+    filter: blur(10px);
+}
+
+.new-hero-mist--mid {
+    bottom: 2%;
+    height: 42%;
+    z-index: 6;
+    filter: blur(12px);
+}
+
+.new-hero-mist--fg {
+    bottom: -2%;
+    height: 20%;
+    z-index: 8;
+    filter: blur(6px);
+}
+
+.new-hero-mist-track {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 200%;
+    background-size: 50% 100%;
+    background-repeat: repeat-x;
+    will-change: transform;
+}
+
+.new-hero-mist-track--bg-a {
+    opacity: 0.68;
+    background-image:
+        radial-gradient(ellipse 30% 48% at 16% 58%, rgba(250, 248, 242, 0.88), rgba(250, 248, 242, 0) 72%),
+        radial-gradient(ellipse 26% 42% at 48% 44%, rgba(184, 185, 182, 0.34), rgba(184, 185, 182, 0) 70%),
+        radial-gradient(ellipse 32% 50% at 78% 60%, rgba(250, 248, 242, 0.84), rgba(250, 248, 242, 0) 72%),
+        linear-gradient(to top, rgba(244, 240, 230, 0.45) 0%, rgba(244, 240, 230, 0) 75%);
+    animation: new-hero-mist-left 74s linear infinite;
+}
+
+.new-hero-mist-track--bg-b {
+    opacity: 0.46;
+    background-image:
+        radial-gradient(ellipse 24% 40% at 24% 48%, rgba(250, 248, 242, 0.78), rgba(250, 248, 242, 0) 70%),
+        radial-gradient(ellipse 28% 44% at 64% 52%, rgba(184, 185, 182, 0.28), rgba(184, 185, 182, 0) 70%),
+        radial-gradient(ellipse 22% 38% at 92% 46%, rgba(250, 248, 242, 0.72), rgba(250, 248, 242, 0) 70%);
+    animation: new-hero-mist-right 96s linear infinite;
+}
+
+.new-hero-mist-track--mid-a {
+    opacity: 0.78;
+    background-image:
+        radial-gradient(ellipse 30% 54% at 18% 66%, rgba(250, 248, 242, 0.94), rgba(250, 248, 242, 0) 70%),
+        radial-gradient(ellipse 28% 48% at 50% 56%, rgba(244, 240, 230, 0.88), rgba(244, 240, 230, 0) 68%),
+        radial-gradient(ellipse 26% 44% at 64% 48%, rgba(184, 185, 182, 0.42), rgba(184, 185, 182, 0) 68%),
+        radial-gradient(ellipse 32% 52% at 84% 64%, rgba(250, 248, 242, 0.86), rgba(250, 248, 242, 0) 72%);
+    animation: new-hero-mist-right 56s linear infinite;
+}
+
+.new-hero-mist-track--mid-b {
+    opacity: 0.62;
+    background-image:
+        radial-gradient(ellipse 26% 48% at 30% 60%, rgba(250, 248, 242, 0.88), rgba(250, 248, 242, 0) 70%),
+        radial-gradient(ellipse 30% 52% at 58% 62%, rgba(250, 248, 242, 0.9), rgba(250, 248, 242, 0) 70%),
+        radial-gradient(ellipse 26% 46% at 78% 50%, rgba(184, 185, 182, 0.38), rgba(184, 185, 182, 0) 72%);
+    animation: new-hero-mist-left 42s linear infinite;
+}
+
+.new-hero-mist-track--smoke-c {
+    opacity: 0.54;
+    background-image:
+        radial-gradient(ellipse 22% 46% at 42% 68%, rgba(250, 248, 242, 0.92), rgba(250, 248, 242, 0) 68%),
+        radial-gradient(ellipse 28% 50% at 68% 66%, rgba(250, 248, 242, 0.88), rgba(250, 248, 242, 0) 70%),
+        radial-gradient(ellipse 20% 42% at 92% 60%, rgba(244, 240, 230, 0.82), rgba(244, 240, 230, 0) 68%);
+    animation: new-hero-mist-right 34s linear infinite;
+}
+
+.new-hero-mist-track--fg-a {
+    opacity: 0.62;
+    background-image:
+        radial-gradient(ellipse 34% 56% at 20% 68%, rgba(244, 240, 230, 0.9), rgba(244, 240, 230, 0) 74%),
+        radial-gradient(ellipse 28% 50% at 55% 64%, rgba(250, 248, 242, 0.82), rgba(250, 248, 242, 0) 72%),
+        radial-gradient(ellipse 30% 54% at 86% 70%, rgba(184, 185, 182, 0.32), rgba(184, 185, 182, 0) 72%),
+        linear-gradient(to top, rgba(244, 240, 230, 0.55) 0%, rgba(244, 240, 230, 0) 80%);
+    animation: new-hero-mist-left 40s linear infinite;
+}
+
+@keyframes new-hero-mist-left {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@keyframes new-hero-mist-right {
+    0% {
+        transform: translate3d(-50%, 0, 0);
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Falling Maple Leaves (.new-hero-leaves)
+   -------------------------------------------------------------------------- */
+
+.new-hero-leaves {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    overflow: hidden;
+}
+
+.new-hero-leaf-lane {
+    position: absolute;
+    top: -100px;
+    will-change: transform;
+}
+
+.new-hero-leaf-fall {
+    will-change: transform;
+    animation: new-hero-leaf-drop var(--nh-leaf-dur, 16s) linear var(--nh-leaf-delay, 0s) infinite;
+}
+
+.new-hero-leaf-img {
+    display: block;
+    height: auto;
+    opacity: 0.9;
+    will-change: transform;
+    animation: new-hero-leaf-sway var(--nh-leaf-sway-dur, 4.8s) ease-in-out var(--nh-leaf-delay, 0s) infinite alternate;
+}
+
+@keyframes new-hero-leaf-drop {
+    0% {
+        transform: translate3d(0, -10vh, 0);
+    }
+    100% {
+        transform: translate3d(var(--nh-leaf-drift, -40px), 120vh, 0);
+    }
+}
+
+@keyframes new-hero-leaf-sway {
+    0% {
+        transform: translate3d(-16px, 0, 0) rotate(var(--nh-leaf-rot-start, -18deg)) scaleX(0.96);
+    }
+    50% {
+        transform: translate3d(8px, 6px, 0) rotate(4deg) scaleX(0.72);
+    }
+    100% {
+        transform: translate3d(18px, 0, 0) rotate(var(--nh-leaf-rot-end, 30deg)) scaleX(1);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Hero Editorial Content (.new-hero-content-wrap)
+   -------------------------------------------------------------------------- */
+
+.new-hero-content-wrap {
+    pointer-events: none;
+    position: relative;
+    z-index: 20;
+    margin: 0 auto;
+    display: flex;
+    height: 100%;
+    width: 100%;
+    max-width: 1440px;
+    align-items: flex-end;
+    padding: 96px 24px 12vh;
+}
+
+.new-hero-content {
+    position: relative;
+    width: 100%;
+    max-width: 470px;
+    will-change: transform;
+}
+
+.new-hero-content-veil {
+    pointer-events: none;
+    position: absolute;
+    inset: -28px -36px;
+    z-index: -1;
+    background: radial-gradient(
+        ellipse at 36% 52%,
+        rgba(244, 240, 230, 0.84) 0%,
+        rgba(244, 240, 230, 0.45) 48%,
+        rgba(244, 240, 230, 0) 76%
+    );
+    filter: blur(14px);
+}
+
+.new-hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.new-hero-eyebrow-line {
+    display: inline-block;
+    width: 28px;
+    height: 1.5px;
+    flex-shrink: 0;
+    background-color: var(--nh-maple);
+}
+
+.new-hero-eyebrow-text {
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(36, 36, 36, 0.78);
+}
+
+.new-hero-heading {
+    margin: 0;
+    font-family: "Shippori Mincho B1", "Shippori Mincho", serif;
+    font-size: clamp(32px, 7.6vw, 56px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--nh-ink);
+}
+
+.new-hero-heading-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+}
+
+.new-hero-heading-line {
+    display: block;
+}
+
+.new-hero-description {
+    margin: 16px 0 0;
+    max-width: 400px;
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 15px;
+    line-height: 1.72;
+    color: rgba(36, 36, 36, 0.84);
+}
+
+.new-hero-actions {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+}
+
+.new-hero-cta-primary {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    background-color: var(--nh-charcoal);
+    color: var(--nh-soft-white);
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.new-hero-cta-primary:hover {
+    background-color: var(--nh-maple);
+}
+
+.new-hero-cta-primary:focus-visible,
+.new-hero-cta-secondary:focus-visible {
+    outline: 2px solid var(--nh-ink);
+    outline-offset: 4px;
+}
+
+.new-hero-cta-arrow {
+    display: inline-block;
+    transition: transform 0.22s ease;
+}
+
+.new-hero-cta-primary:hover .new-hero-cta-arrow {
+    transform: translateX(4px);
+}
+
+.new-hero-cta-secondary {
+    pointer-events: auto;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 0;
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--nh-charcoal);
+    text-decoration: none;
+    transition: color 0.22s ease;
+}
+
+.new-hero-cta-secondary:hover {
+    color: var(--nh-maple);
+}
+
+.new-hero-cta-underline {
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+    width: 100%;
+    height: 1.5px;
+    background-color: var(--nh-maple);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s ease;
+}
+
+.new-hero-cta-secondary:hover .new-hero-cta-underline {
+    transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Layout Breakpoints
+   Target test widths: 1920px, 1440px, 1024px, 768px, 430px, 390px
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 768px) {
+    .new-hero-content-wrap {
+        align-items: center;
+        padding: 96px 40px 64px;
+    }
+
+    .new-hero-content {
+        width: 40%;
+        min-width: 340px;
+        max-width: 480px;
+    }
+
+    .new-hero-heading {
+        font-size: clamp(36px, 3.8vw, 56px);
+    }
+
+    .new-hero-description {
+        font-size: 16px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .new-hero-content-wrap {
+        padding: 96px 64px 72px;
+    }
+}
+
+@media (min-width: 1440px) {
+    .new-hero-content-wrap {
+        padding: 104px 80px 72px;
+    }
+
+    .new-hero-temple {
+        width: clamp(1180px, 92vw, 1780px);
+    }
+
+    .new-hero-samurai {
+        left: 45%;
+        width: clamp(380px, 27vw, 470px);
+    }
+}
+
+/* Tablet (768px – 1023px): adjust landscape scale so pagoda/torii & left text never overlap */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .new-hero-background-img {
+        object-position: 74% 34%;
+    }
+
+    .new-hero-mountains {
+        left: -10%;
+        right: -14%;
+        bottom: 24%;
+    }
+
+    .new-hero-temple {
+        right: -3%;
+        bottom: 3%;
+        width: 98vw;
+    }
+
+    .new-hero-samurai {
+        left: 42%;
+        bottom: 2%;
+        width: 34vw;
+    }
+
+    .new-hero-grass {
+        right: -2%;
+        bottom: 0%;
+        width: 33vw;
+    }
+
+    .new-hero-maple-tree {
+        top: 66px;
+        right: -4%;
+        width: 40vw;
+    }
+
+    .new-hero-content-wrap {
+        align-items: center;
+        padding-bottom: 14vh;
+    }
+}
+
+/* Mobile (< 768px, e.g. 430px & 390px): recompose scene cleanly */
+@media (max-width: 767px) {
+    .new-hero-container {
+        min-height: 680px;
+    }
+
+    .new-hero-jp-name {
+        top: 41vh;
+    }
+
+    .new-hero-jp-name-text {
+        font-size: clamp(68px, 21vw, 112px);
+    }
+
+    .new-hero-background-img {
+        object-position: 74% 28%;
+    }
+
+    .new-hero-mountains {
+        left: auto;
+        right: -28%;
+        bottom: 27%;
+        width: 175vw;
+    }
+
+    .new-hero-temple {
+        right: -6%;
+        bottom: 4%;
+        width: 145vw;
+    }
+
+    .new-hero-samurai {
+        left: 8%;
+        bottom: 2%;
+        width: 48vw;
+    }
+
+    .new-hero-grass {
+        right: -3%;
+        bottom: 1%;
+        width: 42vw;
+    }
+
+    .new-hero-maple-tree {
+        top: 62px;
+        right: -14%;
+        width: 52vw;
+    }
+
+    .new-hero-maple-tree-img {
+        opacity: 0.82;
+    }
+
+    .new-hero-leaf-lane--desktop {
+        display: none;
+    }
+
+    .new-hero-content-wrap {
+        align-items: flex-start;
+        padding: 104px 24px 0;
+    }
+
+    .new-hero-content {
+        max-width: 100%;
+    }
+
+    .new-hero-content-veil {
+        inset: -20px -24px;
+        background: radial-gradient(
+            ellipse at 35% 45%,
+            rgba(244, 240, 230, 0.9) 0%,
+            rgba(244, 240, 230, 0.62) 55%,
+            rgba(244, 240, 230, 0) 80%
+        );
+    }
+
+    .new-hero-heading {
+        font-size: clamp(32px, 9.2vw, 42px);
+    }
+
+    .new-hero-description {
+        margin-top: 12px;
+        font-size: 14.5px;
+        max-width: 340px;
+    }
+
+    .new-hero-actions {
+        margin-top: 20px;
+        gap: 18px;
+    }
+
+    .new-hero-cta-primary {
+        padding: 12px 18px;
+        font-size: 11px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion Accessibility
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .new-hero-maple-tree-img,
+    .new-hero-grass-img,
+    .new-hero-mist-track,
+    .new-hero-leaf-fall,
+    .new-hero-leaf-img {
+        animation: none !important;
+    }
+
+    .new-hero-leaf-lane {
+        display: none;
+    }
+}

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import ParallaxBanner from "../components/PageBanner";
+// import ParallaxBanner from "../components/PageBanner";
+import NewHeroSection from "../components/new-hero/NewHeroSection";
 import SmokeDivider from "../components/SmokeDivider";
 import PondHeader from "../components/PondHeader";
 // import About from "../components/About";
@@ -12,7 +13,8 @@ const SamuraiRunner = lazy(() => import("../components/SamuraiRunner"));
 function Home() {
     return (
         <>
-            <ParallaxBanner />
+            {/* <ParallaxBanner /> */}
+            <NewHeroSection />
 
 
             {/* <PondHeader
